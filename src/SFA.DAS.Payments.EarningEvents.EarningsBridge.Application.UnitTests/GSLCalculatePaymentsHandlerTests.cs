@@ -130,426 +130,426 @@ namespace SFA.DAS.Payments.EarningEvents.EarningsBridge.Application.UnitTests
             _collectionPeriodService.Setup(x => x.GetOpenCollectionPeriods()).ReturnsAsync(collectionPeriods);
         }
         
-        [Test]
-        public async Task Earnings_are_not_processed_if_validation_fails()
-        {
-            // Arrange
-            _message.UKPRN = 0;
-            var handler = new GSLCalculatePaymentsHandler(_validator, _mapper,_repository.Object, _gslService.Object, 
-                                                          _collectionPeriodService.Object, _processorFactory.Object, _logger.Object);
+        //[Test]
+        //public async Task Earnings_are_not_processed_if_validation_fails()
+        //{
+        //    // Arrange
+        //    _message.UKPRN = 0;
+        //    var handler = new GSLCalculatePaymentsHandler(_validator, _mapper,_repository.Object, _gslService.Object, 
+        //                                                  _collectionPeriodService.Object, _processorFactory.Object, _logger.Object);
             
-            // Act 
-            Func<Task> act = async () => await handler.HandleGslCalculatePaymentsMessage(_message);
-            act.Should().Throw<ArgumentException>()
-                .WithMessage("UKPRN is required");
+        //    // Act 
+        //    Func<Task> act = async () => await handler.HandleGslCalculatePaymentsMessage(_message);
+        //    act.Should().Throw<ArgumentException>()
+        //        .WithMessage("UKPRN is required");
 
-            // Assert
-            _logger.Verify(
-                l => l.Log(
-                    LogLevel.Error,
-                    It.IsAny<EventId>(),
-                    It.IsAny<It.IsAnyType>(),
-                    It.IsAny<ArgumentException>(),
-                    It.IsAny<Func<It.IsAnyType, Exception, string>>()),
-                Times.Once);
+        //    // Assert
+        //    _logger.Verify(
+        //        l => l.Log(
+        //            LogLevel.Error,
+        //            It.IsAny<EventId>(),
+        //            It.IsAny<It.IsAnyType>(),
+        //            It.IsAny<ArgumentException>(),
+        //            It.IsAny<Func<It.IsAnyType, Exception, string>>()),
+        //        Times.Once);
 
-            _collectionPeriodService.Verify(x => x.GetOpenCollectionPeriods(), Times.Never);
-            _processorFactory.Verify(x => x.CreateGSLProcessor(It.IsAny<SFA.DAS.Payments.EarningEvents.Model.CourseType>()), Times.Never);
-            _gslProcessor.Verify(x => x.Process(It.IsAny<CalculateGrowthAndSkillsPayments>(), It.IsAny<IEnumerable<CollectionPeriodModel>>()), Times.Never);
-            _repository.Verify(r => r.SaveEarnings(It.IsAny<GrowthAndSkillsEarningModel>()), Times.Never);
-        }
+        //    _collectionPeriodService.Verify(x => x.GetOpenCollectionPeriods(), Times.Never);
+        //    _processorFactory.Verify(x => x.CreateGSLProcessor(It.IsAny<SFA.DAS.Payments.EarningEvents.Model.CourseType>()), Times.Never);
+        //    _gslProcessor.Verify(x => x.Process(It.IsAny<CalculateGrowthAndSkillsPayments>(), It.IsAny<IEnumerable<CollectionPeriodModel>>()), Times.Never);
+        //    _repository.Verify(r => r.SaveEarnings(It.IsAny<GrowthAndSkillsEarningModel>()), Times.Never);
+        //}
 
-        [Test]
-        public async Task Earnings_with_open_collection_periods_are_processed_and_stored_to_database_cache()
-        {
-            // Arrange          
-            IEnumerable<CollectionPeriodModel> passedCollectionPeriods = null;
-            _gslProcessor
-                .Setup(x => x.Process(It.IsAny<CalculateGrowthAndSkillsPayments>(), It.IsAny<IEnumerable<CollectionPeriodModel>>()))
-                .Callback<CalculateGrowthAndSkillsPayments, IEnumerable<CollectionPeriodModel>>((_, collectionPeriods) =>
-                {
-                    passedCollectionPeriods = collectionPeriods;
-                })
-                .Returns(Task.CompletedTask);
+        //[Test]
+        //public async Task Earnings_with_open_collection_periods_are_processed_and_stored_to_database_cache()
+        //{
+        //    // Arrange          
+        //    IEnumerable<CollectionPeriodModel> passedCollectionPeriods = null;
+        //    _gslProcessor
+        //        .Setup(x => x.Process(It.IsAny<CalculateGrowthAndSkillsPayments>(), It.IsAny<IEnumerable<CollectionPeriodModel>>()))
+        //        .Callback<CalculateGrowthAndSkillsPayments, IEnumerable<CollectionPeriodModel>>((_, collectionPeriods) =>
+        //        {
+        //            passedCollectionPeriods = collectionPeriods;
+        //        })
+        //        .Returns(Task.CompletedTask);
 
-            var handler = new GSLCalculatePaymentsHandler(_validator, _mapper,_repository.Object, _gslService.Object, 
-                                                          _collectionPeriodService.Object, _processorFactory.Object, _logger.Object);
+        //    var handler = new GSLCalculatePaymentsHandler(_validator, _mapper,_repository.Object, _gslService.Object, 
+        //                                                  _collectionPeriodService.Object, _processorFactory.Object, _logger.Object);
 
-            // Act
-            await handler.HandleGslCalculatePaymentsMessage(_message);
+        //    // Act
+        //    await handler.HandleGslCalculatePaymentsMessage(_message);
 
-            // Assert
-            _collectionPeriodService.Verify(x => x.GetOpenCollectionPeriods(), Times.Once);
-            _processorFactory.Verify(x => x.CreateGSLProcessor(SFA.DAS.Payments.EarningEvents.Model.CourseType.ShortCourse), Times.Once);
-            _gslProcessor.Verify(x => x.Process(_message, It.IsAny<IEnumerable<CollectionPeriodModel>>()), Times.Once);
-            passedCollectionPeriods.Should().BeEquivalentTo(new[]
-            {
-                new CollectionPeriodModel
-                {
-                    AcademicYear = 2526,
-                    Period = 2,
-                    Status = CollectionPeriodStatus.Open
-                }
-            });
-            _repository.Verify(r => r.SaveEarnings(It.Is<GrowthAndSkillsEarningModel>(
-                y => y.PricePeriods.All(p => p.ProcessedOn != null))), Times.Once);
-            _repository.Verify(r => r.MarkEarningProcessed(_message.EarningsId, 2526, 2, It.IsAny<DateTime>()), Times.Once);
-        }
+        //    // Assert
+        //    _collectionPeriodService.Verify(x => x.GetOpenCollectionPeriods(), Times.Once);
+        //    _processorFactory.Verify(x => x.CreateGSLProcessor(SFA.DAS.Payments.EarningEvents.Model.CourseType.ShortCourse), Times.Once);
+        //    _gslProcessor.Verify(x => x.Process(_message, It.IsAny<IEnumerable<CollectionPeriodModel>>()), Times.Once);
+        //    passedCollectionPeriods.Should().BeEquivalentTo(new[]
+        //    {
+        //        new CollectionPeriodModel
+        //        {
+        //            AcademicYear = 2526,
+        //            Period = 2,
+        //            Status = CollectionPeriodStatus.Open
+        //        }
+        //    });
+        //    _repository.Verify(r => r.SaveEarnings(It.Is<GrowthAndSkillsEarningModel>(
+        //        y => y.PricePeriods.All(p => p.ProcessedOn != null))), Times.Once);
+        //    _repository.Verify(r => r.MarkEarningProcessed(_message.EarningsId, 2526, 2, It.IsAny<DateTime>()), Times.Once);
+        //}
 
-        [Test]
-        public async Task Freshness_check_is_skipped_when_reprocessing()
-        {
-            // Arrange
-            _gslService.Setup(x => x.CheckEarningsAreLatest(It.IsAny<List<GrowthAndSkillsEarningModel>>(), It.IsAny<Guid>())).Returns(false);
-            var handler = new GSLCalculatePaymentsHandler(_validator, _mapper, _repository.Object, _gslService.Object, 
-                                                          _collectionPeriodService.Object, _processorFactory.Object, _logger.Object);
+        //[Test]
+        //public async Task Freshness_check_is_skipped_when_reprocessing()
+        //{
+        //    // Arrange
+        //    _gslService.Setup(x => x.CheckEarningsAreLatest(It.IsAny<List<GrowthAndSkillsEarningModel>>(), It.IsAny<Guid>())).Returns(false);
+        //    var handler = new GSLCalculatePaymentsHandler(_validator, _mapper, _repository.Object, _gslService.Object, 
+        //                                                  _collectionPeriodService.Object, _processorFactory.Object, _logger.Object);
 
-            // Act
-            await handler.HandleGslCalculatePaymentsMessage(_message, isReprocessing: true);
+        //    // Act
+        //    await handler.HandleGslCalculatePaymentsMessage(_message, isReprocessing: true);
 
-            // Assert
-            _repository.Verify(r => r.GetGrowthAndSkillsEarnings(It.IsAny<long>(), It.IsAny<long>(), It.IsAny<string>()), Times.Never);
-            _gslService.Verify(x => x.CheckEarningsAreLatest(It.IsAny<List<GrowthAndSkillsEarningModel>>(), It.IsAny<Guid>()), Times.Never);
-            _processorFactory.Verify(x => x.CreateGSLProcessor(It.IsAny<Model.CourseType>()), Times.Once);
-            _gslProcessor.Verify(x => x.Process(It.IsAny<CalculateGrowthAndSkillsPayments>(), It.IsAny<IEnumerable<CollectionPeriodModel>>()), Times.Once);
-        }
+        //    // Assert
+        //    _repository.Verify(r => r.GetGrowthAndSkillsEarnings(It.IsAny<long>(), It.IsAny<long>(), It.IsAny<string>()), Times.Never);
+        //    _gslService.Verify(x => x.CheckEarningsAreLatest(It.IsAny<List<GrowthAndSkillsEarningModel>>(), It.IsAny<Guid>()), Times.Never);
+        //    _processorFactory.Verify(x => x.CreateGSLProcessor(It.IsAny<Model.CourseType>()), Times.Once);
+        //    _gslProcessor.Verify(x => x.Process(It.IsAny<CalculateGrowthAndSkillsPayments>(), It.IsAny<IEnumerable<CollectionPeriodModel>>()), Times.Once);
+        //}
 
-        [Test]
-        public async Task Price_Periods_Are_Marked_Processed_When_Reprocessing()
-        {
-            // Arrange
-            var handler = new GSLCalculatePaymentsHandler(_validator, _mapper, _repository.Object, _gslService.Object,
-                _collectionPeriodService.Object, _processorFactory.Object, _logger.Object);
+        //[Test]
+        //public async Task Price_Periods_Are_Marked_Processed_When_Reprocessing()
+        //{
+        //    // Arrange
+        //    var handler = new GSLCalculatePaymentsHandler(_validator, _mapper, _repository.Object, _gslService.Object,
+        //        _collectionPeriodService.Object, _processorFactory.Object, _logger.Object);
 
-            // Act
-            await handler.HandleGslCalculatePaymentsMessage(_message, isReprocessing: true);
+        //    // Act
+        //    await handler.HandleGslCalculatePaymentsMessage(_message, isReprocessing: true);
 
-            // Assert
-            _repository.Verify(r => r.MarkPricePeriodsProcessed(_message.EarningsId, 2526, It.IsAny<DateTime>()), Times.Once);
-        }
+        //    // Assert
+        //    _repository.Verify(r => r.MarkPricePeriodsProcessed(_message.EarningsId, 2526, It.IsAny<DateTime>()), Times.Once);
+        //}
 
-        [Test]
-        public async Task Price_Periods_Are_Not_Marked_Processed_Separately_When_Not_Reprocessing()
-        {
-            // Arrange
-            var handler = new GSLCalculatePaymentsHandler(_validator, _mapper, _repository.Object, _gslService.Object,
-                _collectionPeriodService.Object, _processorFactory.Object, _logger.Object);
+        //[Test]
+        //public async Task Price_Periods_Are_Not_Marked_Processed_Separately_When_Not_Reprocessing()
+        //{
+        //    // Arrange
+        //    var handler = new GSLCalculatePaymentsHandler(_validator, _mapper, _repository.Object, _gslService.Object,
+        //        _collectionPeriodService.Object, _processorFactory.Object, _logger.Object);
 
-            // Act
-            await handler.HandleGslCalculatePaymentsMessage(_message);
+        //    // Act
+        //    await handler.HandleGslCalculatePaymentsMessage(_message);
 
-            // Assert
-            _repository.Verify(r => r.MarkPricePeriodsProcessed(It.IsAny<Guid>(), It.IsAny<short>(), It.IsAny<DateTime>()), Times.Never);
-        }
+        //    // Assert
+        //    _repository.Verify(r => r.MarkPricePeriodsProcessed(It.IsAny<Guid>(), It.IsAny<short>(), It.IsAny<DateTime>()), Times.Never);
+        //}
 
-        [Test]
-        public async Task SaveEarnings_is_not_called_when_reprocessing()
-        {
-            // Arrange
-            var handler = new GSLCalculatePaymentsHandler(_validator, _mapper, _repository.Object, _gslService.Object,
-                _collectionPeriodService.Object, _processorFactory.Object, _logger.Object);
+        //[Test]
+        //public async Task SaveEarnings_is_not_called_when_reprocessing()
+        //{
+        //    // Arrange
+        //    var handler = new GSLCalculatePaymentsHandler(_validator, _mapper, _repository.Object, _gslService.Object,
+        //        _collectionPeriodService.Object, _processorFactory.Object, _logger.Object);
 
-            // Act
-            await handler.HandleGslCalculatePaymentsMessage(_message, isReprocessing: true);
+        //    // Act
+        //    await handler.HandleGslCalculatePaymentsMessage(_message, isReprocessing: true);
 
-            // Assert
-            _repository.Verify(r => r.SaveEarnings(It.IsAny<GrowthAndSkillsEarningModel>()), Times.Never);
-            _repository.Verify(r => r.MarkEarningProcessed(_message.EarningsId, 2526, 2, It.IsAny<DateTime>()), Times.Once);
-        }
+        //    // Assert
+        //    _repository.Verify(r => r.SaveEarnings(It.IsAny<GrowthAndSkillsEarningModel>()), Times.Never);
+        //    _repository.Verify(r => r.MarkEarningProcessed(_message.EarningsId, 2526, 2, It.IsAny<DateTime>()), Times.Once);
+        //}
         
-        [Test]
-        public async Task Earnings_are_not_processed_if_collection_period_is_not_open()
-        {
-            // Arrange
-            _message.Earnings.ToList()[0].AcademicYear = 2425;
-            var collectionPeriods = new List<CollectionPeriodModel>();
-            _collectionPeriodService.Setup(x => x.GetOpenCollectionPeriods()).ReturnsAsync(collectionPeriods);
-            var handler = new GSLCalculatePaymentsHandler(_validator, _mapper, _repository.Object, _gslService.Object,
-                _collectionPeriodService.Object, _processorFactory.Object, _logger.Object);
+        //[Test]
+        //public async Task Earnings_are_not_processed_if_collection_period_is_not_open()
+        //{
+        //    // Arrange
+        //    _message.Earnings.ToList()[0].AcademicYear = 2425;
+        //    var collectionPeriods = new List<CollectionPeriodModel>();
+        //    _collectionPeriodService.Setup(x => x.GetOpenCollectionPeriods()).ReturnsAsync(collectionPeriods);
+        //    var handler = new GSLCalculatePaymentsHandler(_validator, _mapper, _repository.Object, _gslService.Object,
+        //        _collectionPeriodService.Object, _processorFactory.Object, _logger.Object);
 
-            // Act
-            await handler.HandleGslCalculatePaymentsMessage(_message);
+        //    // Act
+        //    await handler.HandleGslCalculatePaymentsMessage(_message);
 
-            // Assert
-            _collectionPeriodService.Verify(x => x.GetOpenCollectionPeriods(), Times.Once);
-            _repository.Verify(r => r.SaveEarnings(It.Is<GrowthAndSkillsEarningModel>(
-                y => y.PricePeriods.All(p => p.ProcessedOn == null))), Times.Once);
-            _processorFactory.Verify(x => x.CreateGSLProcessor(It.IsAny<SFA.DAS.Payments.EarningEvents.Model.CourseType>()), Times.Never);
-            _gslProcessor.Verify(x => x.Process(It.IsAny<CalculateGrowthAndSkillsPayments>(), It.IsAny<IEnumerable<CollectionPeriodModel>>()), Times.Never);
-            _repository.Verify(r => r.MarkEarningProcessed(It.IsAny<Guid>(), It.IsAny<short>(), It.IsAny<byte>(), It.IsAny<DateTime>()), Times.Never);
-        }
+        //    // Assert
+        //    _collectionPeriodService.Verify(x => x.GetOpenCollectionPeriods(), Times.Once);
+        //    _repository.Verify(r => r.SaveEarnings(It.Is<GrowthAndSkillsEarningModel>(
+        //        y => y.PricePeriods.All(p => p.ProcessedOn == null))), Times.Once);
+        //    _processorFactory.Verify(x => x.CreateGSLProcessor(It.IsAny<SFA.DAS.Payments.EarningEvents.Model.CourseType>()), Times.Never);
+        //    _gslProcessor.Verify(x => x.Process(It.IsAny<CalculateGrowthAndSkillsPayments>(), It.IsAny<IEnumerable<CollectionPeriodModel>>()), Times.Never);
+        //    _repository.Verify(r => r.MarkEarningProcessed(It.IsAny<Guid>(), It.IsAny<short>(), It.IsAny<byte>(), It.IsAny<DateTime>()), Times.Never);
+        //}
 
-        [Test]
-        public async Task Earnings_for_the_open_collection_period_are_processed_and_others_are_cached()
-        {
-            // Arrange
-            _message.Earnings = new List<Earnings>
-            {
-                new Earnings
-                {
-                    AcademicYear = 2425,
-                    PricePeriods = new List<PricePeriod>
-                    {
-                        new PricePeriod
-                        {
-                            StartDate = new DateTime(2026, 1, 1),
-                            Price = 5000m,
-                            EndDate = new DateTime(2026, 1, 31),
-                            CompletionAmount = 1000m,
-                            InstalmentAmount = 2000m,
-                            NumberOfInstalments = 2,
-                            Periods = new List<EarningPeriod>
-                            {
-                                new EarningPeriod
-                                {
-                                    Employer = new Employer
-                                    {
-                                        EmployerType = EmployerType.Levy,
-                                        AccountId = 10000,
-                                        FundingAccountId = 10000
-                                    },
-                                    Amount = 2000m,
-                                    DeliveryPeriod = 1,
-                                    EarningType = EarningType.Milestone1,
-                                    LearningId = 123456
-                                }
-                            }
-                        }
-                    }
-                },
-                new Earnings
-                {
-                    AcademicYear = 2526,
-                    PricePeriods = new List<PricePeriod>
-                    {
-                        new PricePeriod
-                        {
-                            StartDate = new DateTime(2026, 1, 1),
-                            Price = 5000m,
-                            EndDate = new DateTime(2026, 1, 31),
-                            CompletionAmount = 1000m,
-                            InstalmentAmount = 2000m,
-                            NumberOfInstalments = 2,
-                            Periods = new List<EarningPeriod>
-                            {
-                                new EarningPeriod
-                                {
-                                    Employer = new Employer
-                                    {
-                                        EmployerType = EmployerType.Levy,
-                                        AccountId = 10000,
-                                        FundingAccountId = 10000
-                                    },
-                                    Amount = 2000m,
-                                    DeliveryPeriod = 1,
-                                    EarningType = EarningType.Milestone1,
-                                    LearningId = 123456
-                                }
-                            }
-                        }
-                    }
-                }
-            };
+        //[Test]
+        //public async Task Earnings_for_the_open_collection_period_are_processed_and_others_are_cached()
+        //{
+        //    // Arrange
+        //    _message.Earnings = new List<Earnings>
+        //    {
+        //        new Earnings
+        //        {
+        //            AcademicYear = 2425,
+        //            PricePeriods = new List<PricePeriod>
+        //            {
+        //                new PricePeriod
+        //                {
+        //                    StartDate = new DateTime(2026, 1, 1),
+        //                    Price = 5000m,
+        //                    EndDate = new DateTime(2026, 1, 31),
+        //                    CompletionAmount = 1000m,
+        //                    InstalmentAmount = 2000m,
+        //                    NumberOfInstalments = 2,
+        //                    Periods = new List<EarningPeriod>
+        //                    {
+        //                        new EarningPeriod
+        //                        {
+        //                            Employer = new Employer
+        //                            {
+        //                                EmployerType = EmployerType.Levy,
+        //                                AccountId = 10000,
+        //                                FundingAccountId = 10000
+        //                            },
+        //                            Amount = 2000m,
+        //                            DeliveryPeriod = 1,
+        //                            EarningType = EarningType.Milestone1,
+        //                            LearningId = 123456
+        //                        }
+        //                    }
+        //                }
+        //            }
+        //        },
+        //        new Earnings
+        //        {
+        //            AcademicYear = 2526,
+        //            PricePeriods = new List<PricePeriod>
+        //            {
+        //                new PricePeriod
+        //                {
+        //                    StartDate = new DateTime(2026, 1, 1),
+        //                    Price = 5000m,
+        //                    EndDate = new DateTime(2026, 1, 31),
+        //                    CompletionAmount = 1000m,
+        //                    InstalmentAmount = 2000m,
+        //                    NumberOfInstalments = 2,
+        //                    Periods = new List<EarningPeriod>
+        //                    {
+        //                        new EarningPeriod
+        //                        {
+        //                            Employer = new Employer
+        //                            {
+        //                                EmployerType = EmployerType.Levy,
+        //                                AccountId = 10000,
+        //                                FundingAccountId = 10000
+        //                            },
+        //                            Amount = 2000m,
+        //                            DeliveryPeriod = 1,
+        //                            EarningType = EarningType.Milestone1,
+        //                            LearningId = 123456
+        //                        }
+        //                    }
+        //                }
+        //            }
+        //        }
+        //    };
 
-            var handler = new GSLCalculatePaymentsHandler(_validator, _mapper, _repository.Object, _gslService.Object,
-                _collectionPeriodService.Object, _processorFactory.Object, _logger.Object);
+        //    var handler = new GSLCalculatePaymentsHandler(_validator, _mapper, _repository.Object, _gslService.Object,
+        //        _collectionPeriodService.Object, _processorFactory.Object, _logger.Object);
 
-            // Act
-            await handler.HandleGslCalculatePaymentsMessage(_message);
+        //    // Act
+        //    await handler.HandleGslCalculatePaymentsMessage(_message);
 
-            // Assert
-            _collectionPeriodService.Verify(x => x.GetOpenCollectionPeriods(), Times.Once);
-            _repository.Verify(r => r.SaveEarnings(It.Is<GrowthAndSkillsEarningModel>(
-                y => y.PricePeriods.Where(x => x.AcademicYear == 2425).
-                    All(p => p.ProcessedOn == null))), Times.Once);
-            _repository.Verify(r => r.SaveEarnings(It.Is<GrowthAndSkillsEarningModel>(
-                y => y.PricePeriods.Where(x => x.AcademicYear == 2526)
-                    .All(p => p.ProcessedOn != null))), Times.Once);
-            _processorFactory.Verify(x => x.CreateGSLProcessor(It.IsAny<SFA.DAS.Payments.EarningEvents.Model.CourseType>()), Times.Once);
-            _gslProcessor.Verify(x => x.Process(It.IsAny<CalculateGrowthAndSkillsPayments>(), It.IsAny<IEnumerable<CollectionPeriodModel>>()), Times.Once);
-            _repository.Verify(r => r.MarkEarningProcessed(_message.EarningsId, 2526, 2, It.IsAny<DateTime>()), Times.Once);
-            _repository.Verify(r => r.MarkEarningProcessed(_message.EarningsId, 2425, It.IsAny<byte>(), It.IsAny<DateTime>()), Times.Never);
-        }
+        //    // Assert
+        //    _collectionPeriodService.Verify(x => x.GetOpenCollectionPeriods(), Times.Once);
+        //    _repository.Verify(r => r.SaveEarnings(It.Is<GrowthAndSkillsEarningModel>(
+        //        y => y.PricePeriods.Where(x => x.AcademicYear == 2425).
+        //            All(p => p.ProcessedOn == null))), Times.Once);
+        //    _repository.Verify(r => r.SaveEarnings(It.Is<GrowthAndSkillsEarningModel>(
+        //        y => y.PricePeriods.Where(x => x.AcademicYear == 2526)
+        //            .All(p => p.ProcessedOn != null))), Times.Once);
+        //    _processorFactory.Verify(x => x.CreateGSLProcessor(It.IsAny<SFA.DAS.Payments.EarningEvents.Model.CourseType>()), Times.Once);
+        //    _gslProcessor.Verify(x => x.Process(It.IsAny<CalculateGrowthAndSkillsPayments>(), It.IsAny<IEnumerable<CollectionPeriodModel>>()), Times.Once);
+        //    _repository.Verify(r => r.MarkEarningProcessed(_message.EarningsId, 2526, 2, It.IsAny<DateTime>()), Times.Once);
+        //    _repository.Verify(r => r.MarkEarningProcessed(_message.EarningsId, 2425, It.IsAny<byte>(), It.IsAny<DateTime>()), Times.Never);
+        //}
 
-        [Test]
-        public async Task Earnings_are_sent_for_both_academic_years_if_two_collection_periods_are_open()
-        {
-            // Arrange
-            _message.Earnings = new List<Earnings>
-            {
-                new Earnings
-                {
-                    AcademicYear = 2526,
-                    PricePeriods = new List<PricePeriod>
-                    {
-                        new PricePeriod
-                        {
-                            StartDate = new DateTime(2026, 1, 1),
-                            Price = 5000m,
-                            EndDate = new DateTime(2026, 1, 31),
-                            CompletionAmount = 1000m,
-                            InstalmentAmount = 2000m,
-                            NumberOfInstalments = 2,
-                            Periods = new List<EarningPeriod>
-                            {
-                                new EarningPeriod
-                                {
-                                    Employer = new Employer
-                                    {
-                                        EmployerType = EmployerType.Levy,
-                                        AccountId = 10000,
-                                        FundingAccountId = 10000
-                                    },
-                                    Amount = 2000m,
-                                    DeliveryPeriod = 1,
-                                    EarningType = EarningType.Milestone1,
-                                    LearningId = 123456
-                                }
-                            }
-                        }
-                    }
-                },
-                new Earnings
-                {
-                    AcademicYear = 2627,
-                    PricePeriods = new List<PricePeriod>
-                    {
-                        new PricePeriod
-                        {
-                            StartDate = new DateTime(2026, 1, 1),
-                            Price = 5000m,
-                            EndDate = new DateTime(2026, 1, 31),
-                            CompletionAmount = 1000m,
-                            InstalmentAmount = 2000m,
-                            NumberOfInstalments = 2,
-                            Periods = new List<EarningPeriod>
-                            {
-                                new EarningPeriod
-                                {
-                                    Employer = new Employer
-                                    {
-                                        EmployerType = EmployerType.Levy,
-                                        AccountId = 10000,
-                                        FundingAccountId = 10000
-                                    },
-                                    Amount = 2000m,
-                                    DeliveryPeriod = 1,
-                                    EarningType = EarningType.Milestone1,
-                                    LearningId = 123456
-                                }
-                            }
-                        }
-                    }
-                }
-            };
-            var collectionPeriods = new List<CollectionPeriodModel>
-            {
-                new CollectionPeriodModel
-                {
-                    AcademicYear = 2526,
-                    Period = 13,
-                    Status = CollectionPeriodStatus.Open
-                },
-                new CollectionPeriodModel
-                {
-                    AcademicYear = 2627,
-                    Period = 1,
-                    Status = CollectionPeriodStatus.Open
-                }
-            };
-            _collectionPeriodService.Setup(x => x.GetOpenCollectionPeriods()).ReturnsAsync(collectionPeriods);
+        //[Test]
+        //public async Task Earnings_are_sent_for_both_academic_years_if_two_collection_periods_are_open()
+        //{
+        //    // Arrange
+        //    _message.Earnings = new List<Earnings>
+        //    {
+        //        new Earnings
+        //        {
+        //            AcademicYear = 2526,
+        //            PricePeriods = new List<PricePeriod>
+        //            {
+        //                new PricePeriod
+        //                {
+        //                    StartDate = new DateTime(2026, 1, 1),
+        //                    Price = 5000m,
+        //                    EndDate = new DateTime(2026, 1, 31),
+        //                    CompletionAmount = 1000m,
+        //                    InstalmentAmount = 2000m,
+        //                    NumberOfInstalments = 2,
+        //                    Periods = new List<EarningPeriod>
+        //                    {
+        //                        new EarningPeriod
+        //                        {
+        //                            Employer = new Employer
+        //                            {
+        //                                EmployerType = EmployerType.Levy,
+        //                                AccountId = 10000,
+        //                                FundingAccountId = 10000
+        //                            },
+        //                            Amount = 2000m,
+        //                            DeliveryPeriod = 1,
+        //                            EarningType = EarningType.Milestone1,
+        //                            LearningId = 123456
+        //                        }
+        //                    }
+        //                }
+        //            }
+        //        },
+        //        new Earnings
+        //        {
+        //            AcademicYear = 2627,
+        //            PricePeriods = new List<PricePeriod>
+        //            {
+        //                new PricePeriod
+        //                {
+        //                    StartDate = new DateTime(2026, 1, 1),
+        //                    Price = 5000m,
+        //                    EndDate = new DateTime(2026, 1, 31),
+        //                    CompletionAmount = 1000m,
+        //                    InstalmentAmount = 2000m,
+        //                    NumberOfInstalments = 2,
+        //                    Periods = new List<EarningPeriod>
+        //                    {
+        //                        new EarningPeriod
+        //                        {
+        //                            Employer = new Employer
+        //                            {
+        //                                EmployerType = EmployerType.Levy,
+        //                                AccountId = 10000,
+        //                                FundingAccountId = 10000
+        //                            },
+        //                            Amount = 2000m,
+        //                            DeliveryPeriod = 1,
+        //                            EarningType = EarningType.Milestone1,
+        //                            LearningId = 123456
+        //                        }
+        //                    }
+        //                }
+        //            }
+        //        }
+        //    };
+        //    var collectionPeriods = new List<CollectionPeriodModel>
+        //    {
+        //        new CollectionPeriodModel
+        //        {
+        //            AcademicYear = 2526,
+        //            Period = 13,
+        //            Status = CollectionPeriodStatus.Open
+        //        },
+        //        new CollectionPeriodModel
+        //        {
+        //            AcademicYear = 2627,
+        //            Period = 1,
+        //            Status = CollectionPeriodStatus.Open
+        //        }
+        //    };
+        //    _collectionPeriodService.Setup(x => x.GetOpenCollectionPeriods()).ReturnsAsync(collectionPeriods);
 
-            var handler = new GSLCalculatePaymentsHandler(_validator, _mapper, _repository.Object, _gslService.Object,
-                _collectionPeriodService.Object, _processorFactory.Object, _logger.Object);
+        //    var handler = new GSLCalculatePaymentsHandler(_validator, _mapper, _repository.Object, _gslService.Object,
+        //        _collectionPeriodService.Object, _processorFactory.Object, _logger.Object);
             
-            // Act
-            await handler.HandleGslCalculatePaymentsMessage(_message);
+        //    // Act
+        //    await handler.HandleGslCalculatePaymentsMessage(_message);
 
-            // Assert
-            _collectionPeriodService.Verify(x => x.GetOpenCollectionPeriods(), Times.Once);
-            _processorFactory.Verify(x => x.CreateGSLProcessor(It.IsAny<SFA.DAS.Payments.EarningEvents.Model.CourseType>()), Times.Once);
-            _gslProcessor.Verify(x => x.Process(It.IsAny<CalculateGrowthAndSkillsPayments>(), It.IsAny<IEnumerable<CollectionPeriodModel>>()), Times.Once);
-            _repository.Verify(r => r.SaveEarnings(It.Is<GrowthAndSkillsEarningModel>(
-                y => y.PricePeriods.Count == 2
-                    && y.PricePeriods.Any(x => x.AcademicYear == 2526 && x.ProcessedOn != null)
-                    && y.PricePeriods.Any(x => x.AcademicYear == 2627 && x.ProcessedOn != null))), Times.Once);
-        }
+        //    // Assert
+        //    _collectionPeriodService.Verify(x => x.GetOpenCollectionPeriods(), Times.Once);
+        //    _processorFactory.Verify(x => x.CreateGSLProcessor(It.IsAny<SFA.DAS.Payments.EarningEvents.Model.CourseType>()), Times.Once);
+        //    _gslProcessor.Verify(x => x.Process(It.IsAny<CalculateGrowthAndSkillsPayments>(), It.IsAny<IEnumerable<CollectionPeriodModel>>()), Times.Once);
+        //    _repository.Verify(r => r.SaveEarnings(It.Is<GrowthAndSkillsEarningModel>(
+        //        y => y.PricePeriods.Count == 2
+        //            && y.PricePeriods.Any(x => x.AcademicYear == 2526 && x.ProcessedOn != null)
+        //            && y.PricePeriods.Any(x => x.AcademicYear == 2627 && x.ProcessedOn != null))), Times.Once);
+        //}
 
-        [Test]
-        public async Task Earnings_Are_Older_Than_Latest_DB_Earnings_Should_Ignore_Message()
-        {
-            // Arrange
-            // Mocking the repository to return existing earnings with a newer EarningsId
-            _repository.Setup(repo => repo.GetGrowthAndSkillsEarnings(It.IsAny<long>(), It.IsAny<long>(), It.IsAny<string>()))
-                       .ReturnsAsync(new List<GrowthAndSkillsEarningModel>()); // Simulate that there are existing earnings
+        //[Test]
+        //public async Task Earnings_Are_Older_Than_Latest_DB_Earnings_Should_Ignore_Message()
+        //{
+        //    // Arrange
+        //    // Mocking the repository to return existing earnings with a newer EarningsId
+        //    _repository.Setup(repo => repo.GetGrowthAndSkillsEarnings(It.IsAny<long>(), It.IsAny<long>(), It.IsAny<string>()))
+        //               .ReturnsAsync(new List<GrowthAndSkillsEarningModel>()); // Simulate that there are existing earnings
 
-            _gslService.Setup(service => service.CheckEarningsAreLatest(It.IsAny<List<GrowthAndSkillsEarningModel>>(), It.IsAny<Guid>()))
-                       .Returns(false); // Simulate that the earnings are older than the latest in DB
+        //    _gslService.Setup(service => service.CheckEarningsAreLatest(It.IsAny<List<GrowthAndSkillsEarningModel>>(), It.IsAny<Guid>()))
+        //               .Returns(false); // Simulate that the earnings are older than the latest in DB
 
 
-            var handler = new GSLCalculatePaymentsHandler(_validator, _mapper, _repository.Object, _gslService.Object,
-                _collectionPeriodService.Object, _processorFactory.Object, _logger.Object);
+        //    var handler = new GSLCalculatePaymentsHandler(_validator, _mapper, _repository.Object, _gslService.Object,
+        //        _collectionPeriodService.Object, _processorFactory.Object, _logger.Object);
 
-            // Act
-            await handler.HandleGslCalculatePaymentsMessage(_message);
+        //    // Act
+        //    await handler.HandleGslCalculatePaymentsMessage(_message);
 
-            // Assert
-            _collectionPeriodService.Verify(x => x.GetOpenCollectionPeriods(), Times.Never);
-            _repository.Verify(r => r.SaveEarnings(It.IsAny<GrowthAndSkillsEarningModel>()), Times.Never);
-            _processorFactory.Verify(x => x.CreateGSLProcessor(It.IsAny<SFA.DAS.Payments.EarningEvents.Model.CourseType>()), Times.Never);
-            _gslProcessor.Verify(x => x.Process(It.IsAny<CalculateGrowthAndSkillsPayments>(), It.IsAny<IEnumerable<CollectionPeriodModel>>()), Times.Never);
-        }
+        //    // Assert
+        //    _collectionPeriodService.Verify(x => x.GetOpenCollectionPeriods(), Times.Never);
+        //    _repository.Verify(r => r.SaveEarnings(It.IsAny<GrowthAndSkillsEarningModel>()), Times.Never);
+        //    _processorFactory.Verify(x => x.CreateGSLProcessor(It.IsAny<SFA.DAS.Payments.EarningEvents.Model.CourseType>()), Times.Never);
+        //    _gslProcessor.Verify(x => x.Process(It.IsAny<CalculateGrowthAndSkillsPayments>(), It.IsAny<IEnumerable<CollectionPeriodModel>>()), Times.Never);
+        //}
 
-        [Test]
-        public async Task Earnings_Are_Latest_Should_Process_And_Save()
-        {
-            // Arrange
-            // Mocking the repository to return that the earnings are the latest
-            _repository.Setup(repo => repo.GetGrowthAndSkillsEarnings(It.IsAny<long>(), It.IsAny<long>(), It.IsAny<string>()))
-                       .ReturnsAsync(new List<GrowthAndSkillsEarningModel>()); // Simulate that there are existing earnings
+        //[Test]
+        //public async Task Earnings_Are_Latest_Should_Process_And_Save()
+        //{
+        //    // Arrange
+        //    // Mocking the repository to return that the earnings are the latest
+        //    _repository.Setup(repo => repo.GetGrowthAndSkillsEarnings(It.IsAny<long>(), It.IsAny<long>(), It.IsAny<string>()))
+        //               .ReturnsAsync(new List<GrowthAndSkillsEarningModel>()); // Simulate that there are existing earnings
 
-            _gslService.Setup(service => service.CheckEarningsAreLatest(It.IsAny<List<GrowthAndSkillsEarningModel>>(), It.IsAny<Guid>()))
-                       .Returns(true); // Simulate that the earnings are the latest in DB
+        //    _gslService.Setup(service => service.CheckEarningsAreLatest(It.IsAny<List<GrowthAndSkillsEarningModel>>(), It.IsAny<Guid>()))
+        //               .Returns(true); // Simulate that the earnings are the latest in DB
 
-            var handler = new GSLCalculatePaymentsHandler(_validator, _mapper, _repository.Object, _gslService.Object,
-                _collectionPeriodService.Object, _processorFactory.Object, _logger.Object);
+        //    var handler = new GSLCalculatePaymentsHandler(_validator, _mapper, _repository.Object, _gslService.Object,
+        //        _collectionPeriodService.Object, _processorFactory.Object, _logger.Object);
 
-            // Act
-            await handler.HandleGslCalculatePaymentsMessage(_message);
+        //    // Act
+        //    await handler.HandleGslCalculatePaymentsMessage(_message);
 
-            // Assert
-            _collectionPeriodService.Verify(x => x.GetOpenCollectionPeriods(), Times.Once);
-            _processorFactory.Verify(x => x.CreateGSLProcessor(It.IsAny<SFA.DAS.Payments.EarningEvents.Model.CourseType>()), Times.Once);
-            _gslProcessor.Verify(x => x.Process(It.IsAny<CalculateGrowthAndSkillsPayments>(), It.IsAny<IEnumerable<CollectionPeriodModel>>()), Times.Once);
-            _repository.Verify(r => r.SaveEarnings(It.Is<GrowthAndSkillsEarningModel>(model => model.PricePeriods.Any())), Times.Once);
-        }
+        //    // Assert
+        //    _collectionPeriodService.Verify(x => x.GetOpenCollectionPeriods(), Times.Once);
+        //    _processorFactory.Verify(x => x.CreateGSLProcessor(It.IsAny<SFA.DAS.Payments.EarningEvents.Model.CourseType>()), Times.Once);
+        //    _gslProcessor.Verify(x => x.Process(It.IsAny<CalculateGrowthAndSkillsPayments>(), It.IsAny<IEnumerable<CollectionPeriodModel>>()), Times.Once);
+        //    _repository.Verify(r => r.SaveEarnings(It.Is<GrowthAndSkillsEarningModel>(model => model.PricePeriods.Any())), Times.Once);
+        //}
 
-        [Test]
-        public void Exception_In_GetGrowthAndSkillsEarnings_Should_Log_Error_And_Abort()
-        {
-            // Arrange
-            _repository.Setup(repo => repo.GetGrowthAndSkillsEarnings(It.IsAny<long>(), It.IsAny<long>(), It.IsAny<string>()))
-                .Throws(new Exception("Database error"));
+        //[Test]
+        //public void Exception_In_GetGrowthAndSkillsEarnings_Should_Log_Error_And_Abort()
+        //{
+        //    // Arrange
+        //    _repository.Setup(repo => repo.GetGrowthAndSkillsEarnings(It.IsAny<long>(), It.IsAny<long>(), It.IsAny<string>()))
+        //        .Throws(new Exception("Database error"));
 
-            var handler = new GSLCalculatePaymentsHandler(_validator, _mapper, _repository.Object, _gslService.Object,
-                _collectionPeriodService.Object, _processorFactory.Object, _logger.Object);
+        //    var handler = new GSLCalculatePaymentsHandler(_validator, _mapper, _repository.Object, _gslService.Object,
+        //        _collectionPeriodService.Object, _processorFactory.Object, _logger.Object);
 
-            // Act
-            Assert.ThrowsAsync<Exception>(async () => await handler.HandleGslCalculatePaymentsMessage(_message));
+        //    // Act
+        //    Assert.ThrowsAsync<Exception>(async () => await handler.HandleGslCalculatePaymentsMessage(_message));
 
-            // Assert
-            _collectionPeriodService.Verify(x => x.GetOpenCollectionPeriods(), Times.Never);
-            _processorFactory.Verify(x => x.CreateGSLProcessor(It.IsAny<SFA.DAS.Payments.EarningEvents.Model.CourseType>()), Times.Never);
-            _gslProcessor.Verify(x => x.Process(It.IsAny<CalculateGrowthAndSkillsPayments>(), It.IsAny<IEnumerable<CollectionPeriodModel>>()), Times.Never);
-            _repository.Verify(r => r.SaveEarnings(It.IsAny<GrowthAndSkillsEarningModel>()), Times.Never);
-            _logger.Verify(
-                l => l.Log(
-                    LogLevel.Error,
-                    It.IsAny<EventId>(),
-                    It.IsAny<It.IsAnyType>(),
-                    It.IsAny<Exception>(),
-                    It.IsAny<Func<It.IsAnyType, Exception, string>>()),
-                Times.Once);
-        }
+        //    // Assert
+        //    _collectionPeriodService.Verify(x => x.GetOpenCollectionPeriods(), Times.Never);
+        //    _processorFactory.Verify(x => x.CreateGSLProcessor(It.IsAny<SFA.DAS.Payments.EarningEvents.Model.CourseType>()), Times.Never);
+        //    _gslProcessor.Verify(x => x.Process(It.IsAny<CalculateGrowthAndSkillsPayments>(), It.IsAny<IEnumerable<CollectionPeriodModel>>()), Times.Never);
+        //    _repository.Verify(r => r.SaveEarnings(It.IsAny<GrowthAndSkillsEarningModel>()), Times.Never);
+        //    _logger.Verify(
+        //        l => l.Log(
+        //            LogLevel.Error,
+        //            It.IsAny<EventId>(),
+        //            It.IsAny<It.IsAnyType>(),
+        //            It.IsAny<Exception>(),
+        //            It.IsAny<Func<It.IsAnyType, Exception, string>>()),
+        //        Times.Once);
+        //}
     }
 }

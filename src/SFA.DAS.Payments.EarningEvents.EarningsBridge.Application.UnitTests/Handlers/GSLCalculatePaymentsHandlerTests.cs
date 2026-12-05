@@ -1,4 +1,5 @@
-﻿using Castle.Core.Logging;
+﻿using Autofac.Core;
+using Castle.Core.Logging;
 using Moq;
 using SFA.DAS.Payments.EarningEvents.EarningsBridge.Application.Handlers;
 using SFA.DAS.Payments.EarningEvents.EarningsBridge.Application.Services;
@@ -34,6 +35,24 @@ namespace SFA.DAS.Payments.EarningEvents.EarningsBridge.Application.UnitTests.Ha
             // Assert
             mocker.GetMock<ICalculateGSLPaymentsValidator>()
                 .Verify(v => v.Validate(message), Times.Once);
+        }
+
+        [Test]
+        public async Task Does_Not_Process_Received_Earnings_If_Validation_Fails()
+        {
+            // Arrange
+            var message = new CalculateGrowthAndSkillsPayments();
+            var handler = mocker.CreateInstance<GSLCalculatePaymentsHandler>();
+            mocker.GetMock<ICalculateGSLPaymentsValidator>()
+                .Setup(v => v.Validate(message))
+                .Throws(new Exception("Validation failed"));
+            // Act
+            Assert.ThrowsAsync<Exception>(async () =>
+                await handler.HandleGslCalculatePaymentsMessage(message));
+            // Assert
+            mocker.GetMock<IReceivedEarningsProcessor>()
+                .Verify(v => v.ProcessEarnings(message), Times.Never);
+
         }
 
         [Test]

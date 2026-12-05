@@ -13,15 +13,20 @@ namespace SFA.DAS.Payments.EarningEvents.EarningsBridge.Application.Handlers
     public class GSLCalculatePaymentsHandler : IGSLCalculatePaymentsHandler
     {
         private ICalculateGSLPaymentsValidator _validator;
+        private IReceivedEarningsProcessor _earningsProcessor;
+
         private IGrowthAndSkillsMapper _growthAndSkillsMapper; 
         private IEarningsRepository _repository;
         private IGSLEarningsService _gslEarningsService;
         private ICollectionPeriodService _collectionPeriodService;
         private IGSLProcessorFactory _gslProcessorFactory;
+
         private ILogger<GSLCalculatePaymentsHandler> _logger;
 
         public GSLCalculatePaymentsHandler(
             ICalculateGSLPaymentsValidator validator,
+            IReceivedEarningsProcessor earningsProcessor,
+
             IGrowthAndSkillsMapper growthAndSkillsMapper,
             IEarningsRepository repository,
             IGSLEarningsService gslEarningsService,
@@ -30,6 +35,8 @@ namespace SFA.DAS.Payments.EarningEvents.EarningsBridge.Application.Handlers
             ILogger<GSLCalculatePaymentsHandler> logger)
         {
             _validator = validator;
+            _earningsProcessor = earningsProcessor;
+
             _growthAndSkillsMapper = growthAndSkillsMapper;
             _repository = repository;
             _gslEarningsService = gslEarningsService;
@@ -37,25 +44,30 @@ namespace SFA.DAS.Payments.EarningEvents.EarningsBridge.Application.Handlers
             _gslProcessorFactory = processorFactory;
             _logger = logger;
         }
-        
+
+               
         public async Task HandleGslCalculatePaymentsMessage(CalculateGrowthAndSkillsPayments message, bool isReprocessing = false)
         {
             try
             {
                 _validator.Validate(message);
+
+                await _earningsProcessor.ProcessEarnings(message);
             }
             catch (Exception ex)
             {
-                _logger.LogError(ex, "Failed to validate GSL calculate payments message");
+                _logger.LogError(ex, $"Failed to handle calculate GSL payments message. Error: {ex.Message}");
                 throw;
             }
+
+
 
             //if (!isReprocessing)
             //{
             //    // Check if earnings in DB are the latest
             //    var earningsId = await _repository.GetReceivedEarningEarningsId(message.UKPRN, message.Learner.ULN, message.Training.CourseType.ToModelCourseType(), message.Training.CourseCode, message.Training.CourseReference);
             //    var earningsAreLatest = _gslEarningsService.CheckEarningsAreLatest(earningsId, message.EarningsId);
- 
+
             //    try
             //    {
             //        // Check if earnings in DB are the latest
