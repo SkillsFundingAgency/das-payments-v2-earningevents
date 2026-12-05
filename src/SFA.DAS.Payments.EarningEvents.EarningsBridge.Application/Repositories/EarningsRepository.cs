@@ -125,7 +125,7 @@ namespace SFA.DAS.Payments.EarningEvents.EarningsBridge.Application.Repositories
                     existingRecord.ProcessedOn = processedOn;
                 }
 
-
+            }
             catch (Exception ex)
             {
 
