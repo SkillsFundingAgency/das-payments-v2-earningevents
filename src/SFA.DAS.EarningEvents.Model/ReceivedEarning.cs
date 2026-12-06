@@ -4,6 +4,7 @@
     {
         public long Id { get; set; }
         public Guid EarningsId { get; set; }
+        public DateTime EarningsDateTime { get; set; }
         public long UKPRN { get; set; }
         public long LearnerUln { get; set; }
         public string LearnerReference { get; set; } = string.Empty;

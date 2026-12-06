@@ -3,7 +3,10 @@ using UUIDNext.Tools;
 
 namespace SFA.DAS.Payments.EarningEvents.EarningsBridge.Application.Services;
 
+
+
 // ReSharper disable once InconsistentNaming
+
 public class GSLEarningsService : IGSLEarningsService
 {
     public bool CheckEarningsAreLatest(List<GrowthAndSkillsEarningModel> earnings, Guid messageEarningsId)

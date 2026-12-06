@@ -6,6 +6,7 @@ using SFA.DAS.Payments.EarningEvents.EarningsBridge.Application.Services;
 using SFA.DAS.Payments.EarningEvents.EarningsBridge.Application.Validators;
 using SFA.DAS.Payments.EarningEvents.Messages.Events;
 using SFA.DAS.Payments.EarningEvents.Messages.External.Commands;
+using System.ComponentModel.DataAnnotations;
 
 namespace SFA.DAS.Payments.EarningEvents.EarningsBridge.Application.Handlers
 {
@@ -14,6 +15,7 @@ namespace SFA.DAS.Payments.EarningEvents.EarningsBridge.Application.Handlers
     {
         private ICalculateGSLPaymentsValidator _validator;
         private IReceivedEarningsProcessor _earningsProcessor;
+        private IEarningsVersionValidator _versionValidator;
 
         private IGrowthAndSkillsMapper _growthAndSkillsMapper; 
         private IEarningsRepository _repository;
@@ -25,6 +27,7 @@ namespace SFA.DAS.Payments.EarningEvents.EarningsBridge.Application.Handlers
 
         public GSLCalculatePaymentsHandler(
             ICalculateGSLPaymentsValidator validator,
+            IEarningsVersionValidator versionValidator,
             IReceivedEarningsProcessor earningsProcessor,
 
             IGrowthAndSkillsMapper growthAndSkillsMapper,
@@ -35,6 +38,7 @@ namespace SFA.DAS.Payments.EarningEvents.EarningsBridge.Application.Handlers
             ILogger<GSLCalculatePaymentsHandler> logger)
         {
             _validator = validator;
+            _versionValidator = versionValidator;
             _earningsProcessor = earningsProcessor;
 
             _growthAndSkillsMapper = growthAndSkillsMapper;
@@ -45,13 +49,44 @@ namespace SFA.DAS.Payments.EarningEvents.EarningsBridge.Application.Handlers
             _logger = logger;
         }
 
-               
+
+        private void ValidateEarnings(CalculateGrowthAndSkillsPayments earnings)
+        {
+            try
+            {
+                _validator.Validate(earnings);
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, $"Failed to validate calculate GSL payments message!!! Error: {ex.Message}");
+                throw;
+            }
+        }
+
+        private async Task<bool> EnsureEarningsAreLatest(CalculateGrowthAndSkillsPayments earnings)
+        {
+            try
+            {
+                if (await _versionValidator.IsLatest(earnings))
+                    return true;
+                return false;
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, $"Failed to validate that the earnings are the latest version of earnings for this training!!! Error: {ex.Message}");
+                throw;
+            }
+        }
+
         public async Task HandleGslCalculatePaymentsMessage(CalculateGrowthAndSkillsPayments message, bool isReprocessing = false)
         {
             try
             {
-                _validator.Validate(message);
-
+                ValidateEarnings(message);
+                if (!await _versionValidator.IsLatest(message)) {
+                    _logger.LogWarning($"Discarding earnings that are older than current earnings. Ukprn: {message.UKPRN}, Uln: {message.Learner.ULN}, Course Type: {message.Training.CourseType}, Course Code: {message.Training.CourseCode}");
+                    return;
+                }
                 await _earningsProcessor.ProcessEarnings(message);
             }
             catch (Exception ex)

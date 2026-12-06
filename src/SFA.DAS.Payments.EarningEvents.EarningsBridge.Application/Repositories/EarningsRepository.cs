@@ -30,7 +30,7 @@ namespace SFA.DAS.Payments.EarningEvents.EarningsBridge.Application.Repositories
         }
 
 
-        public async Task<Guid> GetReceivedEarningEarningsId(long ukprn, long uln, CourseType courseType, string courseCode, string courseReference)
+        public async Task<Guid> GetReceivedEarningId(long ukprn, long uln, CourseType courseType, string courseCode, string courseReference)
         {
             try
             {
