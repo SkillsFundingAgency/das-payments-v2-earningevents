@@ -109,7 +109,7 @@ namespace SFA.DAS.Payments.EarningEvents.EarningsBridge.Application.UnitTests.Va
             var existingEarningsId = Uuid.NewDatabaseFriendly(Database.SqlServer);
             Thread.Sleep(100);
             message.EarningsId = Uuid.NewDatabaseFriendly(Database.SqlServer);
-
+            message.Training.CourseType = courseType;
             mocker.GetMock<IEarningsRepository>()
                 .Setup(r => r.GetReceivedEarningId(It.IsAny<long>(), It.IsAny<long>(), courseType.ToModelCourseType(), It.IsAny<string>(), It.IsAny<Guid>()))
                 .ReturnsAsync(existingEarningsId);

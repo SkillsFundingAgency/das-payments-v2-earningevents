@@ -24,22 +24,33 @@ public class EarningsVersionValidator : IEarningsVersionValidator
 
     public async Task<bool> IsLatest(CalculateGrowthAndSkillsPayments newEarnings)
     {
-        var existingEarnings = await earningsRepository.GetReceivedEarningId(newEarnings.UKPRN,
+        var existingEarningId = await earningsRepository.GetReceivedEarningId(newEarnings.UKPRN,
             newEarnings.Learner.ULN, newEarnings.Training.CourseType.ToModelCourseType(),
             newEarnings.Training.CourseCode, newEarnings.Training.LearningKey);
 
-        if (existingEarnings == Guid.Empty)
+        if (existingEarningId == Guid.Empty)
         {
             logger.LogDebug($"No earnings found for Ukprn: {newEarnings.UKPRN}, Course Type: {newEarnings.Training.CourseType}, Course Code: {newEarnings.Training.CourseCode}");
                 return true;
         }
 
-        return false;
+        return IsLatest(newEarnings.EarningsId, existingEarningId);
     }
 
-    private async Task<Guid?> GetExistingEarningId(CourseType courseType)
+    private bool IsLatest(Guid newEarningId, Guid existingEarningId)
     {
-        // Implementation for fetching existing earning ID based on course type
-        throw new NotImplementedException();
+        if (newEarningId == existingEarningId)
+        {
+            logger.LogDebug($"New earnings ID {newEarningId} is the same as existing earnings ID {existingEarningId}.");
+            return false;
+        }
+        UUIDNext.Tools.UuidDecoder.TryDecodeTimestamp(newEarningId, out var newEarningTime);
+        UUIDNext.Tools.UuidDecoder.TryDecodeTimestamp(existingEarningId, out var existingEarningTime);  
+        if (newEarningTime < existingEarningTime)
+        {
+            logger.LogWarning($"New earnings Id {newEarningId} (Time: {newEarningTime}) is older than existing earnings id: {existingEarningId} (Time: {newEarningTime}).");
+            return false;
+        }
+        return true;
     }
 }
