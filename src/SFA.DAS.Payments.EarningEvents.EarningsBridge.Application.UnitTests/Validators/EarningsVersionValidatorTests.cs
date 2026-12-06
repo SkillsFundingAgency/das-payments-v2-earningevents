@@ -27,6 +27,7 @@ namespace SFA.DAS.Payments.EarningEvents.EarningsBridge.Application.UnitTests.Va
                 UKPRN = 1234567,
                 Training = new Training
                 {
+                    CourseType =    CourseType.Apprenticeship,
                     CourseCode = "1234",
                     CourseReference = "ZSC00123",
                     LearningType = Messages.External.LearningType.ApprenticeshipUnit,
@@ -80,6 +81,24 @@ namespace SFA.DAS.Payments.EarningEvents.EarningsBridge.Application.UnitTests.Va
             };
         }
 
+        [Test]
+        public async Task IsLatest_Returns_True_If_No_Existing_Earnings() 
+        {
+            // Arrange
+            var validator = mocker.CreateInstance<EarningsVersionValidator>();
+            var earningId = Guid.NewGuid();
+            mocker.GetMock<IEarningsRepository>()
+                .Setup(r => r.GetReceivedEarningId(It.IsAny<long>(), It.IsAny<long>(), message.Training.CourseType.ToModelCourseType(), 
+                    It.IsAny<string>(), It.IsAny<Guid>()))
+                .ReturnsAsync(Guid.Empty);
+
+            // Act
+            var result = await validator.IsLatest(message);
+
+            // Assert
+            result.Should().BeTrue();
+        }
+
         [TestCase(CourseType.Apprenticeship)]
         [TestCase(CourseType.FunctionalSkill)]
         [TestCase(CourseType.ShortCourse)]
@@ -87,10 +106,14 @@ namespace SFA.DAS.Payments.EarningEvents.EarningsBridge.Application.UnitTests.Va
         {
             // Arrange
             var validator = mocker.CreateInstance<EarningsVersionValidator>();
-            var earningId = Guid.NewGuid();
+            var existingEarningsId = Uuid.NewDatabaseFriendly(Database.SqlServer);
+            Thread.Sleep(100);
+            message.EarningsId = Uuid.NewDatabaseFriendly(Database.SqlServer);
+
             mocker.GetMock<IEarningsRepository>()
-                .Setup(r => r.GetReceivedEarningId(It.IsAny<long>(), It.IsAny<long>(), courseType.ToModelCourseType(), It.IsAny<string>(), It.IsAny<string>()))
-                .ReturnsAsync(Uuid.NewDatabaseFriendly(Database.SqlServer)); // Simulate an existing earning ID that is earlier than the new earning ID   
+                .Setup(r => r.GetReceivedEarningId(It.IsAny<long>(), It.IsAny<long>(), courseType.ToModelCourseType(), It.IsAny<string>(), It.IsAny<Guid>()))
+                .ReturnsAsync(existingEarningsId);
+            
             // Act
             var result = await validator.IsLatest(message);
             

@@ -30,16 +30,16 @@ namespace SFA.DAS.Payments.EarningEvents.EarningsBridge.Application.Repositories
         }
 
 
-        public async Task<Guid> GetReceivedEarningId(long ukprn, long uln, CourseType courseType, string courseCode, string courseReference)
+        public async Task<Guid> GetReceivedEarningId(long ukprn, long uln, CourseType courseType, string courseCode, Guid learningKey)
         {
             try
             {
                 var receivedEarnings = await _earningsDataContext.ReceivedEarnings
-                    .Where(x => x.UKPRN == ukprn && x.LearnerUln == uln && x.CourseCode == courseCode && x.CourseReference == courseReference)
+                    .Where(x => x.UKPRN == ukprn && x.LearnerUln == uln && x.CourseCode == courseCode && x.LearningKey == learningKey)
                     .ToListAsync();
                 if (receivedEarnings.Count > 1)
                 {
-                    _logger.LogWarning($"Multiple received earnings found for UKPRN: {ukprn}, ULN: {uln}, CourseCode: {courseCode}, CourseReference: {courseReference}. Returning the first one.");
+                    _logger.LogWarning($"Multiple received earnings found for UKPRN: {ukprn}, ULN: {uln}, CourseCode: {courseCode}, Learning Key: {learningKey}. Returning the first one.");
                 }
                 return receivedEarnings.FirstOrDefault()?.EarningsId ?? Guid.Empty;
             }
