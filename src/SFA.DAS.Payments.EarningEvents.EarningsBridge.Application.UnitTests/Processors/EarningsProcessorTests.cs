@@ -140,6 +140,46 @@ namespace SFA.DAS.Payments.EarningEvents.EarningsBridge.Application.UnitTests.Pr
         }
 
         [Test]
+        public async Task Uses_EarningId_To_Save_ProcessedOn_Data()
+        {
+            // Arrange
+            var processor = mocker.CreateInstance<EarningsProcessor>();
+            mocker.GetMock<ICollectionPeriodService>()
+                .Setup(s => s.GetOpenCollectionPeriods())
+                .ReturnsAsync(new List<CollectionPeriodModel>
+                {
+                    new CollectionPeriodModel { AcademicYear = 2627, Period = 1 }
+                });
+
+            // Act
+            await processor.Process(message);
+
+            mocker.GetMock<IEarningsRepository>()
+                .Verify(p => p.SaveProcessedOn(It.Is<Guid>(g => g == message.EarningsId), It.IsAny<short>(), It.IsAny<byte>(), It.IsAny<Guid>(), It.IsAny<DateTime>()), Times.Once);
+
+        }
+
+        [Test]
+        public async Task Record_Processed_Period_For_Open_Collection_Period()
+        {
+            // Arrange
+            var processor = mocker.CreateInstance<EarningsProcessor>();
+            mocker.GetMock<ICollectionPeriodService>()
+                .Setup(s => s.GetOpenCollectionPeriods())
+                .ReturnsAsync(new List<CollectionPeriodModel>
+                {
+                    new CollectionPeriodModel { AcademicYear = 2627, Period = 1 }
+                });
+
+            // Act
+            await processor.Process(message);
+
+            mocker.GetMock<IEarningsRepository>()
+                .Verify(p => p.SaveProcessedOn(It.Is<Guid>(g => g==message.EarningsId), It.Is<short>(ay => ay == 2627), It.Is<byte>(p => p == 1), It.IsAny<Guid>(), It.IsAny<DateTime>()), Times.Once);
+
+        }
+
+        [Test]
         public async Task Record_Processed_Period_For_All_Open_Collection_Periods()
         {
             // Arrange
