@@ -1,12 +1,15 @@
 ﻿using Moq;
+using SFA.DAS.Payments.EarningEvents.EarningsBridge.Application.Handlers;
+using SFA.DAS.Payments.EarningEvents.EarningsBridge.Application.Mapping;
+using SFA.DAS.Payments.EarningEvents.EarningsBridge.Application.Processors;
 using SFA.DAS.Payments.EarningEvents.EarningsBridge.Application.Repositories;
-using SFA.DAS.Payments.EarningEvents.EarningsBridge.Application.Services;
+using SFA.DAS.Payments.EarningEvents.EarningsBridge.Application.Validators;
 using SFA.DAS.Payments.EarningEvents.Messages.External;
 using SFA.DAS.Payments.EarningEvents.Messages.External.Commands;
 using SFA.DAS.Payments.EarningEvents.Model;
 
 
-namespace SFA.DAS.Payments.EarningEvents.EarningsBridge.Application.UnitTests.Services
+namespace SFA.DAS.Payments.EarningEvents.EarningsBridge.Application.UnitTests.Processors
 {
 
     [TestFixture]
@@ -26,6 +29,7 @@ namespace SFA.DAS.Payments.EarningEvents.EarningsBridge.Application.UnitTests.Se
                 UKPRN = 1234567,
                 Training = new Training
                 {
+                    CourseType = Messages.External.CourseType.Apprenticeship,
                     CourseCode = "1234",
                     CourseReference = "ZSC00123",
                     LearningType = Messages.External.LearningType.ApprenticeshipUnit,
@@ -77,7 +81,70 @@ namespace SFA.DAS.Payments.EarningEvents.EarningsBridge.Application.UnitTests.Se
                     }
                 }
             };
+            mocker.GetMock<IEarningsVersionValidator>()
+                .Setup(v => v.IsLatest(message))
+                .ReturnsAsync(true);
+            mocker.GetMock<IReceivedEarningsMapper>()
+                .Setup(m => m.Map(message))
+                .Returns(new ReceivedEarning
+                {
+                    EarningsId = message.EarningsId,
+                    UKPRN = message.UKPRN,
+                    LearnerUln = message.Learner.ULN,
+                    LearnerReference = message.Learner.Reference,
+                    LearnerKey = message.Learner.LearnerKey,
+                    CourseType = message.Training.CourseType.ToModelCourseType(),
+                    LearningType = message.Training.LearningType.ToModelLearningType(),
+                    LearningKey = message.Training.LearningKey,
+                    CourseCode = message.Training.CourseCode,
+                    CourseReference = message.Training.CourseReference,
+                    StartDate = message.Training.StartDate,
+                    EarningsDateTime = DateTime.UtcNow
+                });
         }
+
+        [Test]
+        public async Task Validates_GSLCalculatePaymentsMessage()
+        {
+            var processor = mocker.CreateInstance<ReceivedEarningsProcessor>();
+
+            await processor.ProcessEarnings(message);
+
+            mocker.GetMock<ICalculateGSLPaymentsValidator>()
+                .Verify(v => v.Validate(message), Times.Once);
+        }
+
+        [Test]
+        public async Task Does_Not_Process_Received_Earnings_If_Validation_Fails()
+        {
+            // Arrange
+            var processor = mocker.CreateInstance<ReceivedEarningsProcessor>();
+            mocker.GetMock<ICalculateGSLPaymentsValidator>()
+                .Setup(v => v.Validate(message))
+                .Throws(new Exception("Validation failed"));
+            // Act
+            Assert.ThrowsAsync<Exception>(async () =>
+                await processor.ProcessEarnings(message));
+            // Assert
+            mocker.GetMock<IEarningsProcessor>()
+                .Verify(v => v.Process(message), Times.Never);
+        }
+
+
+        [Test]
+        public async Task Does_Not_Save_Received_Earnings_If_Is_Not_Latest_Earnings_For_Training()
+        {
+            var processor = mocker.CreateInstance<ReceivedEarningsProcessor>();
+            mocker.GetMock<IEarningsVersionValidator>()
+                .Setup(v => v.IsLatest(message))
+                .ReturnsAsync(false);
+
+            await processor.ProcessEarnings(message);
+
+            mocker.GetMock<IEarningsRepository>()
+                .Verify(v => v.SaveEarnings(It.IsAny<ReceivedEarning>()), Times.Never);
+        }
+
 
         [Test]
         public async Task Saves_Received_Earnings()
@@ -88,6 +155,18 @@ namespace SFA.DAS.Payments.EarningEvents.EarningsBridge.Application.UnitTests.Se
 
             mocker.GetMock<IEarningsRepository>()
                 .Verify(r => r.SaveEarnings(It.Is<ReceivedEarning>(e => e.EarningsId == message.EarningsId)), Times.Once);
+        }
+
+        [Test]
+        public async Task Uses_Processor_To_Process_Received_Earnings()
+        {
+            // Arrange
+            var processor = mocker.CreateInstance<ReceivedEarningsProcessor>();
+            // Act
+            await processor.ProcessEarnings(message);
+
+            mocker.GetMock<IEarningsProcessor>()
+                .Verify(p => p.Process(message), Times.Once);
         }
     }
 }

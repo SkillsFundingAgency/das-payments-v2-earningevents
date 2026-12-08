@@ -70,14 +70,39 @@ namespace SFA.DAS.Payments.EarningEvents.EarningsBridge.Application.Repositories
         {
             try
             {
-                _earningsDataContext.ReceivedEarnings.Add(receivedEarnings);
+                if (receivedEarnings.Id == 0)
+                    _earningsDataContext.ReceivedEarnings.Add(receivedEarnings);
                 await _earningsDataContext.SaveChangesAsync();
             }
             catch (Exception ex)
             {
-                _logger.LogError("Error while storing earnings to database", ex);
+                _logger.LogError(ex,"Error while storing earnings to database");
                 throw;
             }
+        }
+
+        public async Task SaveProcessedOn(Guid receivedEarningsId, short academicYear, byte collectionPeriod, Guid pv2EarningsId, DateTime processedOn)
+        {
+            var internalEarningsId = await _earningsDataContext.ReceivedEarnings
+                .Where(x => x.EarningsId == receivedEarningsId)
+                .Select(x => x.Id)
+                .FirstOrDefaultAsync();
+
+            if (internalEarningsId == 0)
+                throw new InvalidOperationException($"Received earning not found: {receivedEarningsId}");
+
+            await _earningsDataContext.ExecuteSqlRawAsync($"delete from Payments2.ReceivedEarningProcessedCollectionPeriod where ReceivedEarningId = {internalEarningsId} and AcademicYear = {academicYear} and CollectionPeriod = {collectionPeriod}");
+            
+            _earningsDataContext.ReceivedEarningProcessedCollectionPeriods.Add(
+                new ReceivedEarningProcessedCollectionPeriod 
+                {
+                    AcademicYear = academicYear,
+                    CollectionPeriod = collectionPeriod,
+                    InternalEarningId = pv2EarningsId,
+                    ProcessedOn = processedOn,
+                    ReceivedEarningId = internalEarningsId
+                });
+            await _earningsDataContext.SaveChangesAsync();
         }
 
         public async Task<List<GrowthAndSkillsEarningModel>> GetUnprocessedEarningsForCollectionPeriod(short academicYear, byte collectionPeriod)

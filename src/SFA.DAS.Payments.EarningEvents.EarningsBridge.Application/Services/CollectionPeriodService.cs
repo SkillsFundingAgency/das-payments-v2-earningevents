@@ -18,7 +18,7 @@ namespace SFA.DAS.Payments.EarningEvents.EarningsBridge.Application.Services
         public async Task<IEnumerable<CollectionPeriodModel>> GetOpenCollectionPeriods()
         {
             var collectionPeriods = new List<CollectionPeriodModel>();
-
+            //TODO: when being used in production the results should be cached in memory using an expiring timeout as the result is not expected to change that often.
             var collectionYears = await _collectionPeriodApiClient.GetOpenCollectionYears();
 
             foreach (var collectionYear in collectionYears)

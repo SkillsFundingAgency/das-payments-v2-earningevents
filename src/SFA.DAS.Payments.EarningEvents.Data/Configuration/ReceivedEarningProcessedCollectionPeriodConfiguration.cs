@@ -14,7 +14,7 @@ namespace SFA.DAS.Payments.EarningEvents.Data.Configuration
             builder.Property(x => x.ReceivedEarningId).HasColumnName("ReceivedEarningId").IsRequired();
             builder.Property(x => x.AcademicYear).HasColumnName("AcademicYear").IsRequired();
             builder.Property(x => x.CollectionPeriod).HasColumnName("CollectionPeriod").IsRequired();
-            builder.Property(x => x.InteranlEarningId).HasColumnName("InteranlEarningId").IsRequired();
+            builder.Property(x => x.InternalEarningId).HasColumnName("InteranlEarningId").IsRequired();
             builder.Property(x => x.ProcessedOn).HasColumnName("ProcessedOn").IsRequired();
             builder.HasOne(x => x.ReceivedEarning)
                 .WithMany(x => x.ProcessedCollectionPeriods)

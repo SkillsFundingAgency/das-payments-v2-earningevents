@@ -13,7 +13,7 @@ namespace SFA.DAS.Payments.EarningEvents.EarningsBridge.Application.Mapping
         ReceivedEarning Map(CalculateGrowthAndSkillsPayments calculateGrowthAndSkillsPayments);
     }
 
-    public class ReceivedEarningsMapper
+    public class ReceivedEarningsMapper : IReceivedEarningsMapper
     {
         public ReceivedEarning Map(CalculateGrowthAndSkillsPayments calculateGrowthAndSkillsPayments)
         {

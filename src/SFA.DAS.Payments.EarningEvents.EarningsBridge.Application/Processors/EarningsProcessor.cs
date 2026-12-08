@@ -1,0 +1,53 @@
+﻿using Microsoft.Extensions.Logging;
+using SFA.DAS.Payments.EarningEvents.EarningsBridge.Application.Repositories;
+using SFA.DAS.Payments.EarningEvents.EarningsBridge.Application.Services;
+using SFA.DAS.Payments.EarningEvents.Messages.External.Commands;
+using SFA.DAS.Payments.Model.Core.Entities;
+
+namespace SFA.DAS.Payments.EarningEvents.EarningsBridge.Application.Processors
+{
+    public interface IEarningsProcessor
+    {
+        Task Process(CalculateGrowthAndSkillsPayments message);
+    }
+
+    public class EarningsProcessor: IEarningsProcessor
+    {
+        private readonly ILogger<EarningsProcessor> logger;
+        private readonly ICollectionPeriodService collectionPeriodService;
+        private readonly IEarningsRepository repository;
+
+        public EarningsProcessor(ILogger<EarningsProcessor> logger, ICollectionPeriodService collectionPeriodService, IEarningsRepository repository) 
+        {
+            this.logger = logger ?? throw new ArgumentNullException(nameof(logger));
+            this.collectionPeriodService = collectionPeriodService ?? throw new ArgumentNullException(nameof(collectionPeriodService));
+            this.repository = repository ?? throw new ArgumentNullException(nameof(repository));
+        }
+        public async Task Process(CalculateGrowthAndSkillsPayments message)
+        {
+            //get open collection periods
+            var openCollectionPeriods = await collectionPeriodService
+                .GetOpenCollectionPeriods();
+            if (openCollectionPeriods == null)
+                return;
+            
+            foreach (var openPeriod in openCollectionPeriods)
+            {
+                await Process(message, openPeriod);
+            }
+        }
+
+        private async Task Process(CalculateGrowthAndSkillsPayments message, CollectionPeriodModel openPeriod)
+        {
+            logger.LogDebug($"Processing earnings earning event Ukprn: {message.UKPRN} Id: {message.EarningsId} for Year: {openPeriod.AcademicYear} Period: {openPeriod.Period}");
+            var earningEventId = UUIDNext.Uuid.NewDatabaseFriendly(UUIDNext.Database.SqlServer);
+            //  map to destination earning event
+            //  publish earning event
+            await repository.SaveProcessedOn(message.EarningsId, openPeriod.AcademicYear, openPeriod.Period, earningEventId, DateTime.UtcNow);
+            logger.LogInformation($"Finished processing earning event Ukprn: {message.UKPRN} Id: {message.EarningsId} for Year: {openPeriod.AcademicYear} Period: {openPeriod.Period}");
+        }
+    }
+
+
+}
+

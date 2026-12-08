@@ -14,5 +14,7 @@ namespace SFA.DAS.Payments.EarningEvents.Data
         DbSet<GrowthAndSkillsEarningsProcessingModel> GrowthAndSkillsEarningsProcessing { get; set; }
         Task<int> SaveChangesAsync(CancellationToken cancellationToken = default(CancellationToken));
         int SaveChanges();
+        Task<int> ExecuteSqlRawAsync(string rawSql,CancellationToken cancellationToken = default(CancellationToken));
+
     }
 }

@@ -42,5 +42,10 @@ namespace SFA.DAS.Payments.EarningEvents.Data
             modelBuilder.ApplyConfiguration(new ReceivedEarningConfiguration());
             modelBuilder.ApplyConfiguration(new ReceivedEarningProcessedCollectionPeriodConfiguration());
         }
+
+        public async Task<int> ExecuteSqlRawAsync(string rawSql, CancellationToken cancellationToken = default)
+        {
+            return await Database.ExecuteSqlRawAsync(rawSql, cancellationToken);
+        }
     }
 }

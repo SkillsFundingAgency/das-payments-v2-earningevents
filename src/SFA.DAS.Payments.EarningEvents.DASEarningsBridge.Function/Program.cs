@@ -91,6 +91,7 @@ builder.Services.AddScoped<IGSLEarningsService, GSLEarningsService>();
 builder.Services.AddScoped<IPendingEarningsReprocessor, PendingEarningsReprocessor>();
 
 builder.Services.AddScoped<IReceivedEarningsProcessor, ReceivedEarningsProcessor>();
+builder.Services.AddScoped<IEarningsVersionValidator, EarningsVersionValidator>();
 builder.Services.AddScoped<IGrowthAndSkillsMapper, GrowthAndSkillsMapper>();
 builder.Services.AddHostedService<ServiceBusQueueManager>();
 

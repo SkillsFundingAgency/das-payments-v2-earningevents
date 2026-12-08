@@ -7,7 +7,9 @@
         public ReceivedEarning ReceivedEarning { get; set; }
         public short AcademicYear { get; set; }
         public byte CollectionPeriod { get; set; }
-        public Guid InteranlEarningId { get; set; }
+        public Guid InternalEarningId { get; set; }
         public DateTime ProcessedOn { get; set; }
     }
+
+   
 }
