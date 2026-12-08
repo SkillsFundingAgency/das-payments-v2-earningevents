@@ -9,6 +9,8 @@ using SFA.DAS.Payments.EarningEvents.Model;
 
 namespace SFA.DAS.Payments.EarningEvents.EarningsBridge.Application.UnitTests.Services
 {
+
+
     [TestFixture]
     public class GSLEarningsProcessorTests
     {

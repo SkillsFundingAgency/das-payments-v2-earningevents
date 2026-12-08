@@ -13,6 +13,7 @@ using EmployerType = SFA.DAS.Payments.EarningEvents.Messages.External.EmployerTy
 
 namespace SFA.DAS.Payments.EarningEvents.EarningsBridge.Application.Mapping
 {
+
     public class GrowthAndSkillsMapper : IGrowthAndSkillsMapper
     {
         public GrowthAndSkillsEarningModel MapToGrowthAndSkillsEarningModel(CalculateGrowthAndSkillsPayments source)
