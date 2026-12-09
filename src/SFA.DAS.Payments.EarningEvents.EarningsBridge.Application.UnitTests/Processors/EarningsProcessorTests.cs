@@ -3,6 +3,7 @@ using SFA.DAS.Payments.EarningEvents.EarningsBridge.Application.Processors;
 using SFA.DAS.Payments.EarningEvents.EarningsBridge.Application.Repositories;
 using SFA.DAS.Payments.EarningEvents.EarningsBridge.Application.Services;
 using SFA.DAS.Payments.EarningEvents.EarningsBridge.Application.Services.Builders;
+using SFA.DAS.Payments.EarningEvents.Messages.Events;
 using SFA.DAS.Payments.EarningEvents.Messages.External;
 using SFA.DAS.Payments.EarningEvents.Messages.External.Commands;
 using SFA.DAS.Payments.EarningEvents.Model;
@@ -234,6 +235,24 @@ namespace SFA.DAS.Payments.EarningEvents.EarningsBridge.Application.UnitTests.Pr
                 .Verify(p => p.Publish(It.IsAny<IEarningEvent>()), Times.Exactly(2));
         }
 
+        [Test]
+        public async Task Publishes_Associated_DAS_Earning_Received_Event()
+        {
+            mocker.GetMock<ICollectionPeriodService>()
+                .Setup(s => s.GetOpenCollectionPeriods())
+                .ReturnsAsync(new List<CollectionPeriodModel>
+                {
+                    new CollectionPeriodModel { AcademicYear = 2728, Period = 6 },
+                });
+            var processor = mocker.CreateInstance<EarningsProcessor>();
+            await processor.Process(message);
+            mocker.GetMock<IPaymentsServiceBusPublisher>()
+                .Verify(p => p.Publish(It.Is<DasEarningsReceivedEvent>(ev => ev.CollectionPeriod.AcademicYear == 2728 && 
+                    ev.CollectionPeriod.Period == 6 && ev.CourseCode == message.Training.CourseCode && 
+                    ev.UKPRN == message.UKPRN && ev.ULN == message.Learner.ULN && 
+                    ev.EarningsId == message.EarningsId && ev.LearningAimReference == message.Training.CourseReference)), 
+                    Times.Once);
+        }
 
         [Test]
         public async Task Record_Processed_Period_For_All_Open_Collection_Periods()

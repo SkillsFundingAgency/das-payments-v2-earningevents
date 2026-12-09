@@ -2,6 +2,7 @@
 using SFA.DAS.Payments.EarningEvents.EarningsBridge.Application.Repositories;
 using SFA.DAS.Payments.EarningEvents.EarningsBridge.Application.Services;
 using SFA.DAS.Payments.EarningEvents.EarningsBridge.Application.Services.Builders;
+using SFA.DAS.Payments.EarningEvents.Messages.Events;
 using SFA.DAS.Payments.EarningEvents.Messages.External.Commands;
 using SFA.DAS.Payments.Model.Core.Entities;
 
@@ -53,8 +54,22 @@ namespace SFA.DAS.Payments.EarningEvents.EarningsBridge.Application.Processors
             var earningEvent = builder.Build(message, openPeriod.AcademicYear, openPeriod.Period);
             //  publish earning event
             await messagePublisher.Publish(earningEvent);
+            await PublishDasEarningsReceived(message, openPeriod);
             await repository.SaveProcessedOn(message.EarningsId, openPeriod.AcademicYear, openPeriod.Period, earningEventId, DateTime.UtcNow);
             logger.LogInformation($"Finished processing earning event Ukprn: {message.UKPRN} Id: {message.EarningsId} for Year: {openPeriod.AcademicYear} Period: {openPeriod.Period}");
+        }
+
+        private async Task PublishDasEarningsReceived(CalculateGrowthAndSkillsPayments message, CollectionPeriodModel openPeriod)
+        {
+            await messagePublisher.Publish(new DasEarningsReceivedEvent 
+            { 
+                CollectionPeriod = new Payments.Model.Core.CollectionPeriod { AcademicYear = openPeriod.AcademicYear, Period = openPeriod.Period },                
+                CourseCode = message.Training.CourseCode,
+                EarningsId = message.EarningsId,
+                LearningAimReference = message.Training.CourseReference,
+                UKPRN = message.UKPRN,
+                ULN = message.Learner.ULN
+            });
         }
     }
 
