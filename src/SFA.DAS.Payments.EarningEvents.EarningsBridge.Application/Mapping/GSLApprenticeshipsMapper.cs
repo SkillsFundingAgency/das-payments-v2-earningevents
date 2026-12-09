@@ -14,14 +14,14 @@ using TrainingStatus = SFA.DAS.Payments.EarningEvents.Messages.External.Training
 
 namespace SFA.DAS.Payments.EarningEvents.EarningsBridge.Application.Mapping
 {
-    public class GSLApprenticeshipsMapper : GrowthAndSkillsMapper, IGSLApprenticeshipsMapper
+    public class GSLApprenticeshipsMapper : IGSLApprenticeshipsMapper
     {
         private const int ApprenticeshipProgrammeType = 25;
         private const int ApprenticeshipFundingAge19 = 19;
-        private const string FundingLineType16To18 = "16-18 Apprenticeship (Employer on App Service)";
-        private const string FundingLineType19Plus = "19+ Apprenticeship (Employer on App Service)";
-        private const int FundingRules2026AgeThreshold = 25;
-        private const decimal DefaultSfaContribution = 0.95m;
+        private const string FundingLineType16To18 = "16-18 Apprenticeship (Employer on App Service)"; //TODO: Move to funding source
+        private const string FundingLineType19Plus = "19+ Apprenticeship (Employer on App Service)";   //TODO: Move to funding source
+        private const int FundingRules2026AgeThreshold = 25;   //TODO: Move to funding source
+        private const decimal DefaultSfaContribution = 0.95m;  //TODO: Move to funding source
 
         private static readonly HashSet<int> OnProgrammeEarningTypes = new()
         {
@@ -45,46 +45,18 @@ namespace SFA.DAS.Payments.EarningEvents.EarningsBridge.Application.Mapping
             (int)IncentiveEarningType.CareLeaverApprenticePayment
         };
 
-        public IEnumerable<GSLApprenticeshipEarningsEvent> MapToApprenticeshipEarningEvents(CalculateGrowthAndSkillsPayments source, 
-            IEnumerable<CollectionPeriodModel> openCollectionPeriods)
+        public GSLApprenticeshipEarningsEvent? Map(CalculateGrowthAndSkillsPayments source, 
+            short academicYear, byte collectionPeriod)
         {
-            var earningEvents = new Dictionary<short, GSLApprenticeshipEarningsEvent>();
-            var collectionPeriods = openCollectionPeriods
-                .GroupBy(x => x.AcademicYear)
-                .ToDictionary(x => x.Key, x => x.First());
+            var earningEvent = GenerateApprenticeshipEarningEvent(source, academicYear, collectionPeriod);
+            if (!source.Earnings.Any(e => e.AcademicYear == academicYear))
+                return earningEvent;
 
-            var earnings = source.Earnings.Where(e => collectionPeriods.ContainsKey(e.AcademicYear)).ToList();
-
-            if (!earnings.Any())
-            {
-                foreach (var collectionPeriod in collectionPeriods)
-                {
-                    var earningEvent = GenerateApprenticeshipEarningEvent(source, collectionPeriod.Key, openCollectionPeriods);
-                    earningEvents.Add(earningEvent.Key, earningEvent.Value);
-                }
-                return earningEvents.Values.ToList();
-            }
-
-            foreach (var earning in earnings)
-            {
-                if (!earningEvents.ContainsKey(earning.AcademicYear))
-                {
-                    var earningEvent = GenerateApprenticeshipEarningEvent(source, earning.AcademicYear, openCollectionPeriods);
-                    earningEvents.Add(earningEvent.Key, earningEvent.Value);
-                }
-            }
-
-            foreach (var collectionPeriod in openCollectionPeriods)
-            {
-                if (earningEvents.ContainsKey(collectionPeriod.AcademicYear))
-                {
-                    earningEvents[collectionPeriod.AcademicYear].OnProgrammeEarnings = MapToOnProgrammeEarnings(source, collectionPeriod.AcademicYear);
-                    earningEvents[collectionPeriod.AcademicYear].IncentiveEarnings = MapToIncentiveEarnings(source, collectionPeriod.AcademicYear);
-                    earningEvents[collectionPeriod.AcademicYear].PriceEpisodes = MapToEarningEventPriceEpisodes(source, collectionPeriod.AcademicYear);
-                }
-            }
-
-            return earningEvents.Values.ToList();
+            earningEvent.OnProgrammeEarnings = MapToOnProgrammeEarnings(source, academicYear);
+            earningEvent.IncentiveEarnings = MapToIncentiveEarnings(source, academicYear);
+            earningEvent.PriceEpisodes = MapToEarningEventPriceEpisodes(source, academicYear);
+            
+            return earningEvent;            
         }
 
         private List<Common.PriceEpisode> MapToEarningEventPriceEpisodes(CalculateGrowthAndSkillsPayments source, short academicYear)
@@ -134,7 +106,7 @@ namespace SFA.DAS.Payments.EarningEvents.EarningsBridge.Application.Mapping
                                     ApprenticeshipId = period.LearningId,
                                     ApprenticeshipEmployerType = (ApprenticeshipEmployerType)period.Employer.EmployerType,
                                     SfaContributionPercentage = CalculateSfaContributionPercentage(source.Training, (ApprenticeshipEmployerType)period.Employer.EmployerType),
-                                    TransferSenderAccountId = MapTransferSenderAccountId(period)
+                                    TransferSenderAccountId = period.Employer.FundingAccountId != period.Employer.AccountId ? period.Employer.FundingAccountId : null,
                                 }
                             })
                         });
@@ -169,7 +141,7 @@ namespace SFA.DAS.Payments.EarningEvents.EarningsBridge.Application.Mapping
                                     ApprenticeshipId = period.LearningId,
                                     ApprenticeshipEmployerType = (ApprenticeshipEmployerType)period.Employer.EmployerType,
                                     SfaContributionPercentage = CalculateSfaContributionPercentage(source.Training, (ApprenticeshipEmployerType)period.Employer.EmployerType),
-                                    TransferSenderAccountId = MapTransferSenderAccountId(period)
+                                    TransferSenderAccountId = period.Employer.FundingAccountId != period.Employer.AccountId ? period.Employer.FundingAccountId : null,
                                 }
                             })
                         });
@@ -206,12 +178,10 @@ namespace SFA.DAS.Payments.EarningEvents.EarningsBridge.Application.Mapping
                 : FundingLineType19Plus;
         }
 
-        private KeyValuePair<short, GSLApprenticeshipEarningsEvent> GenerateApprenticeshipEarningEvent(
-            CalculateGrowthAndSkillsPayments source, short earningYear, IEnumerable<CollectionPeriodModel> openCollectionPeriods)
+        private GSLApprenticeshipEarningsEvent GenerateApprenticeshipEarningEvent(
+            CalculateGrowthAndSkillsPayments source, short academicYear, byte collectionPeriod)
         {
-            return new KeyValuePair<short, GSLApprenticeshipEarningsEvent>
-            (
-                earningYear, new GSLApprenticeshipEarningsEvent
+            return new GSLApprenticeshipEarningsEvent
                 {
                     JobId = 0,
                     EventTime = DateTimeOffset.UtcNow,
@@ -235,8 +205,8 @@ namespace SFA.DAS.Payments.EarningEvents.EarningsBridge.Application.Mapping
                     },
                     CollectionPeriod = new Common.CollectionPeriod
                     {
-                        AcademicYear = earningYear,
-                        Period = openCollectionPeriods.First(x => x.AcademicYear == earningYear).Period
+                        AcademicYear = academicYear,
+                        Period = collectionPeriod
                     },
                     AgeAtStartOfLearning = source.Training.AgeAtStartOfTraining,
                     FundingPlatformType = FundingPlatformType.DigitalApprenticeshipService,
@@ -245,7 +215,7 @@ namespace SFA.DAS.Payments.EarningEvents.EarningsBridge.Application.Mapping
                     OnProgrammeEarnings = new List<OnProgrammeEarning>(),
                     IncentiveEarnings = new List<IncentiveEarning>(),
                     PriceEpisodes = new List<Common.PriceEpisode>()
-                });
+                };
         }
     }
 }

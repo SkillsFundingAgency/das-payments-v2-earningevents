@@ -72,7 +72,5 @@ namespace SFA.DAS.Payments.EarningEvents.EarningsBridge.Application.Processors
             });
         }
     }
-
-
 }
 

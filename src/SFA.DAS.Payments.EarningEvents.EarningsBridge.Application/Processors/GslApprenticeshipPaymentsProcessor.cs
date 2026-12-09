@@ -21,24 +21,24 @@ namespace SFA.DAS.Payments.EarningEvents.EarningsBridge.Application.Processors
 
         public async Task Process(CalculateGrowthAndSkillsPayments message, IEnumerable<CollectionPeriodModel> openCollectionPeriods)
         {
-            var requiredPaymentsEvents = _mapper.MapToApprenticeshipEarningEvents(message, openCollectionPeriods);
+            //var requiredPaymentsEvents = _mapper.MapToApprenticeshipEarningEvents(message, openCollectionPeriods);
 
-            if (requiredPaymentsEvents is null || !requiredPaymentsEvents.Any())
-            {
-                return;
-            }
+            //if (requiredPaymentsEvents is null || !requiredPaymentsEvents.Any())
+            //{
+            //    return;
+            //}
 
-            var fundingSourceEvents = _mapper.MapToDasEarningsReceivedEvents(message, openCollectionPeriods);
+            //var fundingSourceEvents = _mapper.MapToDasEarningsReceivedEvents(message, openCollectionPeriods);
 
-            foreach (var requiredPaymentsEvent in requiredPaymentsEvents)
-            {
-                await _publisher.Publish<GSLApprenticeshipEarningsEvent>(requiredPaymentsEvent);
-            }
+            //foreach (var requiredPaymentsEvent in requiredPaymentsEvents)
+            //{
+            //    await _publisher.Publish<GSLApprenticeshipEarningsEvent>(requiredPaymentsEvent);
+            //}
 
-            foreach (var fundingSourceEvent in fundingSourceEvents)
-            {
-                await _publisher.Publish<DasEarningsReceivedEvent>(fundingSourceEvent);
-            }
+            //foreach (var fundingSourceEvent in fundingSourceEvents)
+            //{
+            //    await _publisher.Publish<DasEarningsReceivedEvent>(fundingSourceEvent);
+            //}
         }
     }
 }

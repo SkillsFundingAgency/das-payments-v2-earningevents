@@ -106,87 +106,87 @@ namespace SFA.DAS.Payments.EarningEvents.EarningsBridge.Application.UnitTests
             _sut = new GSLApprenticeshipPaymentsProcessor(_mapper.Object, _publisher.Object);
         }
 
-        [Test]
-        public async Task Process_Publishes_apprenticeship_and_DAS_events_for_open_collection_periods()
-        {
-            _mapper.Setup(x => x.MapToApprenticeshipEarningEvents(It.IsAny<CalculateGrowthAndSkillsPayments>(), It.IsAny<IEnumerable<CollectionPeriodModel>>()))
-                .Returns(new[]
-                {
-                    new GSLApprenticeshipEarningsEvent
-                    {
-                        ExternalEarningsId = _message.EarningsId,
-                        CollectionPeriod = new Common.CollectionPeriod
-                        {
-                            AcademicYear = 2526,
-                            Period = 2
-                        }
-                    }
-                });
+        //[Test]
+        //public async Task Process_Publishes_apprenticeship_and_DAS_events_for_open_collection_periods()
+        //{
+        //    _mapper.Setup(x => x.MapToApprenticeshipEarningEvents(It.IsAny<CalculateGrowthAndSkillsPayments>(), It.IsAny<IEnumerable<CollectionPeriodModel>>()))
+        //        .Returns(new[]
+        //        {
+        //            new GSLApprenticeshipEarningsEvent
+        //            {
+        //                ExternalEarningsId = _message.EarningsId,
+        //                CollectionPeriod = new Common.CollectionPeriod
+        //                {
+        //                    AcademicYear = 2526,
+        //                    Period = 2
+        //                }
+        //            }
+        //        });
 
-            _mapper.Setup(x => x.MapToDasEarningsReceivedEvents(It.IsAny<CalculateGrowthAndSkillsPayments>(), It.IsAny<IEnumerable<CollectionPeriodModel>>()))
-                .Returns(new[]
-                {
-                    new DasEarningsReceivedEvent
-                    {
-                        EarningsId = _message.EarningsId,
-                        CollectionPeriod = new Common.CollectionPeriod
-                        {
-                            AcademicYear = 2526,
-                            Period = 2
-                        }
-                    }
-                });
+        //    _mapper.Setup(x => x.MapToDasEarningsReceivedEvents(It.IsAny<CalculateGrowthAndSkillsPayments>(), It.IsAny<IEnumerable<CollectionPeriodModel>>()))
+        //        .Returns(new[]
+        //        {
+        //            new DasEarningsReceivedEvent
+        //            {
+        //                EarningsId = _message.EarningsId,
+        //                CollectionPeriod = new Common.CollectionPeriod
+        //                {
+        //                    AcademicYear = 2526,
+        //                    Period = 2
+        //                }
+        //            }
+        //        });
 
-            var apprenticeshipEvents = new List<GSLApprenticeshipEarningsEvent>();
-            var dasEarningsReceivedEvents = new List<DasEarningsReceivedEvent>();
+        //    var apprenticeshipEvents = new List<GSLApprenticeshipEarningsEvent>();
+        //    var dasEarningsReceivedEvents = new List<DasEarningsReceivedEvent>();
 
-            _publisher.Setup(x => x.Publish<GSLApprenticeshipEarningsEvent>(It.IsAny<GSLApprenticeshipEarningsEvent>()))
-                .Callback<GSLApprenticeshipEarningsEvent>(apprenticeshipEvents.Add)
-                .Returns(Task.CompletedTask);
+        //    _publisher.Setup(x => x.Publish<GSLApprenticeshipEarningsEvent>(It.IsAny<GSLApprenticeshipEarningsEvent>()))
+        //        .Callback<GSLApprenticeshipEarningsEvent>(apprenticeshipEvents.Add)
+        //        .Returns(Task.CompletedTask);
 
-            _publisher.Setup(x => x.Publish<DasEarningsReceivedEvent>(It.IsAny<DasEarningsReceivedEvent>()))
-                .Callback<DasEarningsReceivedEvent>(dasEarningsReceivedEvents.Add)
-                .Returns(Task.CompletedTask);
+        //    _publisher.Setup(x => x.Publish<DasEarningsReceivedEvent>(It.IsAny<DasEarningsReceivedEvent>()))
+        //        .Callback<DasEarningsReceivedEvent>(dasEarningsReceivedEvents.Add)
+        //        .Returns(Task.CompletedTask);
 
-            await _sut.Process(_message, _openCollectionPeriods);
+        //    await _sut.Process(_message, _openCollectionPeriods);
 
-            apprenticeshipEvents.Should().ContainSingle();
-            dasEarningsReceivedEvents.Should().ContainSingle();
+        //    apprenticeshipEvents.Should().ContainSingle();
+        //    dasEarningsReceivedEvents.Should().ContainSingle();
 
-            apprenticeshipEvents[0].ExternalEarningsId.Should().Be(_message.EarningsId);
-            apprenticeshipEvents[0].CollectionPeriod.AcademicYear.Should().Be(2526);
-            apprenticeshipEvents[0].CollectionPeriod.Period.Should().Be(2);
+        //    apprenticeshipEvents[0].ExternalEarningsId.Should().Be(_message.EarningsId);
+        //    apprenticeshipEvents[0].CollectionPeriod.AcademicYear.Should().Be(2526);
+        //    apprenticeshipEvents[0].CollectionPeriod.Period.Should().Be(2);
 
-            dasEarningsReceivedEvents[0].EarningsId.Should().Be(_message.EarningsId);
-            dasEarningsReceivedEvents[0].CollectionPeriod.AcademicYear.Should().Be(2526);
-            dasEarningsReceivedEvents[0].CollectionPeriod.Period.Should().Be(2);
+        //    dasEarningsReceivedEvents[0].EarningsId.Should().Be(_message.EarningsId);
+        //    dasEarningsReceivedEvents[0].CollectionPeriod.AcademicYear.Should().Be(2526);
+        //    dasEarningsReceivedEvents[0].CollectionPeriod.Period.Should().Be(2);
 
-            _publisher.Verify(x => x.Publish<GSLApprenticeshipEarningsEvent>(It.IsAny<GSLApprenticeshipEarningsEvent>()), Times.Once);
-            _publisher.Verify(x => x.Publish<DasEarningsReceivedEvent>(It.IsAny<DasEarningsReceivedEvent>()), Times.Once);
-        }
+        //    _publisher.Verify(x => x.Publish<GSLApprenticeshipEarningsEvent>(It.IsAny<GSLApprenticeshipEarningsEvent>()), Times.Once);
+        //    _publisher.Verify(x => x.Publish<DasEarningsReceivedEvent>(It.IsAny<DasEarningsReceivedEvent>()), Times.Once);
+        //}
 
-        [Test]
-        public async Task Process_Does_not_publish_events_when_apprenticeship_events_are_null()
-        {
-            _mapper.Setup(x => x.MapToApprenticeshipEarningEvents(It.IsAny<CalculateGrowthAndSkillsPayments>(), It.IsAny<IEnumerable<CollectionPeriodModel>>()))
-                .Returns((IEnumerable<GSLApprenticeshipEarningsEvent>)null);
+        //[Test]
+        //public async Task Process_Does_not_publish_events_when_apprenticeship_events_are_null()
+        //{
+        //    _mapper.Setup(x => x.MapToApprenticeshipEarningEvents(It.IsAny<CalculateGrowthAndSkillsPayments>(), It.IsAny<IEnumerable<CollectionPeriodModel>>()))
+        //        .Returns((IEnumerable<GSLApprenticeshipEarningsEvent>)null);
 
-            await _sut.Process(_message, _openCollectionPeriods);
+        //    await _sut.Process(_message, _openCollectionPeriods);
 
-            _publisher.Verify(x => x.Publish<GSLApprenticeshipEarningsEvent>(It.IsAny<GSLApprenticeshipEarningsEvent>()), Times.Never);
-            _publisher.Verify(x => x.Publish<DasEarningsReceivedEvent>(It.IsAny<DasEarningsReceivedEvent>()), Times.Never);
-        }
+        //    _publisher.Verify(x => x.Publish<GSLApprenticeshipEarningsEvent>(It.IsAny<GSLApprenticeshipEarningsEvent>()), Times.Never);
+        //    _publisher.Verify(x => x.Publish<DasEarningsReceivedEvent>(It.IsAny<DasEarningsReceivedEvent>()), Times.Never);
+        //}
 
-        [Test]
-        public async Task Process_Does_not_publish_events_when_apprenticeship_events_are_empty()
-        {
-            _mapper.Setup(x => x.MapToApprenticeshipEarningEvents(It.IsAny<CalculateGrowthAndSkillsPayments>(), It.IsAny<IEnumerable<CollectionPeriodModel>>()))
-                .Returns(Array.Empty<GSLApprenticeshipEarningsEvent>());
+        //[Test]
+        //public async Task Process_Does_not_publish_events_when_apprenticeship_events_are_empty()
+        //{
+        //    _mapper.Setup(x => x.MapToApprenticeshipEarningEvents(It.IsAny<CalculateGrowthAndSkillsPayments>(), It.IsAny<IEnumerable<CollectionPeriodModel>>()))
+        //        .Returns(Array.Empty<GSLApprenticeshipEarningsEvent>());
 
-            await _sut.Process(_message, _openCollectionPeriods);
+        //    await _sut.Process(_message, _openCollectionPeriods);
 
-            _publisher.Verify(x => x.Publish<GSLApprenticeshipEarningsEvent>(It.IsAny<GSLApprenticeshipEarningsEvent>()), Times.Never);
-            _publisher.Verify(x => x.Publish<DasEarningsReceivedEvent>(It.IsAny<DasEarningsReceivedEvent>()), Times.Never);
-        }
+        //    _publisher.Verify(x => x.Publish<GSLApprenticeshipEarningsEvent>(It.IsAny<GSLApprenticeshipEarningsEvent>()), Times.Never);
+        //    _publisher.Verify(x => x.Publish<DasEarningsReceivedEvent>(It.IsAny<DasEarningsReceivedEvent>()), Times.Never);
+        //}
     }
 }

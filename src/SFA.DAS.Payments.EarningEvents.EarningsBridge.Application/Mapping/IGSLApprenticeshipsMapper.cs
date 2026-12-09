@@ -9,8 +9,8 @@ using SFA.DAS.Payments.Model.Core.Entities;
 
 namespace SFA.DAS.Payments.EarningEvents.EarningsBridge.Application.Mapping
 {
-    public interface IGSLApprenticeshipsMapper : IGrowthAndSkillsMapper
+    public interface IGSLApprenticeshipsMapper
     {
-        IEnumerable<GSLApprenticeshipEarningsEvent> MapToApprenticeshipEarningEvents(CalculateGrowthAndSkillsPayments source, IEnumerable<CollectionPeriodModel> openCollectionPeriods);
+        GSLApprenticeshipEarningsEvent Map(CalculateGrowthAndSkillsPayments source, short academicYear, byte period);
     }
 }
