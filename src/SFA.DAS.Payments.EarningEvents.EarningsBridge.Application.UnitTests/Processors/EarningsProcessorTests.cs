@@ -2,8 +2,11 @@
 using SFA.DAS.Payments.EarningEvents.EarningsBridge.Application.Processors;
 using SFA.DAS.Payments.EarningEvents.EarningsBridge.Application.Repositories;
 using SFA.DAS.Payments.EarningEvents.EarningsBridge.Application.Services;
+using SFA.DAS.Payments.EarningEvents.EarningsBridge.Application.Services.Builders;
 using SFA.DAS.Payments.EarningEvents.Messages.External;
 using SFA.DAS.Payments.EarningEvents.Messages.External.Commands;
+using SFA.DAS.Payments.EarningEvents.Model;
+using SFA.DAS.Payments.Messages.Common.Events;
 using SFA.DAS.Payments.Model.Core.Entities;
 
 
@@ -85,6 +88,14 @@ namespace SFA.DAS.Payments.EarningEvents.EarningsBridge.Application.UnitTests.Pr
                 {
                     new CollectionPeriodModel { AcademicYear = 2627, Period = 1 }
                 });
+            var builder = mocker.GetMock<IEarningEventBuilder>();
+            builder.Setup(x => x.Build(It.IsAny<CalculateGrowthAndSkillsPayments>(), It.IsAny<short>(), It.IsAny<byte>()))
+                .Returns(() => mocker.GetMock<IEarningEvent>().Object);
+
+            mocker.GetMock<IEarningEventBuilderFactory>()
+                .Setup(x => x.Create(It.IsAny<Messages.External.CourseType>()))
+                .Returns(() => builder.Object);          
+
         }
 
         [Test]
@@ -122,21 +133,13 @@ namespace SFA.DAS.Payments.EarningEvents.EarningsBridge.Application.UnitTests.Pr
         [Test]
         public async Task Does_Not_Use_External_Earnings_Id_For_EarningsEventId()
         {
-            // Arrange
             var processor = mocker.CreateInstance<EarningsProcessor>();
-            mocker.GetMock<ICollectionPeriodService>()
-                .Setup(s => s.GetOpenCollectionPeriods())
-                .ReturnsAsync(new List<CollectionPeriodModel>
-                {
-                    new CollectionPeriodModel { AcademicYear = 2627, Period = 1 }
-                });
 
-            // Act
             await processor.Process(message);
 
             mocker.GetMock<IEarningsRepository>()
                 .Verify(p => p.SaveProcessedOn(It.IsAny<Guid>(), It.IsAny<short>(), It.IsAny<byte>(),
-                It.Is<Guid>(g => g!=message.EarningsId), It.IsAny<DateTime>()), Times.Once);
+                It.Is<Guid>(g => g != message.EarningsId), It.IsAny<DateTime>()), Times.Once);
         }
 
         [Test]
@@ -164,20 +167,46 @@ namespace SFA.DAS.Payments.EarningEvents.EarningsBridge.Application.UnitTests.Pr
         {
             // Arrange
             var processor = mocker.CreateInstance<EarningsProcessor>();
-            mocker.GetMock<ICollectionPeriodService>()
-                .Setup(s => s.GetOpenCollectionPeriods())
-                .ReturnsAsync(new List<CollectionPeriodModel>
-                {
-                    new CollectionPeriodModel { AcademicYear = 2627, Period = 1 }
-                });
 
             // Act
             await processor.Process(message);
 
             mocker.GetMock<IEarningsRepository>()
-                .Verify(p => p.SaveProcessedOn(It.Is<Guid>(g => g==message.EarningsId), It.Is<short>(ay => ay == 2627), It.Is<byte>(p => p == 1), It.IsAny<Guid>(), It.IsAny<DateTime>()), Times.Once);
+                .Verify(p => p.SaveProcessedOn(It.Is<Guid>(g => g == message.EarningsId), It.Is<short>(ay => ay == 2627), It.Is<byte>(p => p == 1), It.IsAny<Guid>(), It.IsAny<DateTime>()), Times.Once);
 
         }
+
+        [TestCase(Messages.External.CourseType.Apprenticeship)]
+        [TestCase(Messages.External.CourseType.FunctionalSkill)]
+        [TestCase(Messages.External.CourseType.ShortCourse)]
+        public async Task Uses_EventBuilderFactory_To_Get_Earning_Event_Builder(Messages.External.CourseType courseType)
+        {
+            var processor = mocker.CreateInstance<EarningsProcessor>();
+            message.Training.CourseType = courseType;
+
+            await processor.Process(message);
+
+            mocker.GetMock<IEarningEventBuilderFactory>()
+                .Verify(x => x.Create(It.Is<Messages.External.CourseType>(c => c == courseType)), Times.Once);
+        }
+
+        [Test]
+        public async Task Uses_Builder_To_Build_The_Earning_Event() 
+        {
+            var processor = mocker.CreateInstance<EarningsProcessor>();
+            mocker.GetMock<ICollectionPeriodService>()
+                .Setup(s => s.GetOpenCollectionPeriods())
+                .ReturnsAsync(new List<CollectionPeriodModel>
+                {
+                    new CollectionPeriodModel { AcademicYear = 2627, Period = 5 }
+                });
+            await processor.Process(message);
+
+            mocker.GetMock<IEarningEventBuilder>()
+                .Verify(x => x.Build(It.Is<CalculateGrowthAndSkillsPayments>(c => c == message),
+                    It.Is<short>(ay => ay==2627),It.Is<byte>(p => p==5)), Times.Once);
+        }
+
 
         [Test]
         public async Task Record_Processed_Period_For_All_Open_Collection_Periods()
@@ -196,7 +225,7 @@ namespace SFA.DAS.Payments.EarningEvents.EarningsBridge.Application.UnitTests.Pr
             await processor.Process(message);
 
             mocker.GetMock<IEarningsRepository>()
-                .Verify(p => p.SaveProcessedOn(It.IsAny<Guid>(), It.Is<short>(ay => ay==2526), It.Is<byte>(p => p==13), It.IsAny<Guid>(), It.IsAny<DateTime>()), Times.Once);
+                .Verify(p => p.SaveProcessedOn(It.IsAny<Guid>(), It.Is<short>(ay => ay == 2526), It.Is<byte>(p => p == 13), It.IsAny<Guid>(), It.IsAny<DateTime>()), Times.Once);
             mocker.GetMock<IEarningsRepository>()
                 .Verify(p => p.SaveProcessedOn(It.IsAny<Guid>(), It.Is<short>(ay => ay == 2627), It.Is<byte>(p => p == 1), It.IsAny<Guid>(), It.IsAny<DateTime>()), Times.Once);
 

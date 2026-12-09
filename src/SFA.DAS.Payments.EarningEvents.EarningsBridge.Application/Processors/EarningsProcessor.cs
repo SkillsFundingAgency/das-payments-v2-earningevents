@@ -1,6 +1,7 @@
 ﻿using Microsoft.Extensions.Logging;
 using SFA.DAS.Payments.EarningEvents.EarningsBridge.Application.Repositories;
 using SFA.DAS.Payments.EarningEvents.EarningsBridge.Application.Services;
+using SFA.DAS.Payments.EarningEvents.EarningsBridge.Application.Services.Builders;
 using SFA.DAS.Payments.EarningEvents.Messages.External.Commands;
 using SFA.DAS.Payments.Model.Core.Entities;
 
@@ -16,12 +17,15 @@ namespace SFA.DAS.Payments.EarningEvents.EarningsBridge.Application.Processors
         private readonly ILogger<EarningsProcessor> logger;
         private readonly ICollectionPeriodService collectionPeriodService;
         private readonly IEarningsRepository repository;
+        private readonly IEarningEventBuilderFactory factory;
 
-        public EarningsProcessor(ILogger<EarningsProcessor> logger, ICollectionPeriodService collectionPeriodService, IEarningsRepository repository) 
+        public EarningsProcessor(ILogger<EarningsProcessor> logger, ICollectionPeriodService collectionPeriodService, 
+            IEarningsRepository repository, IEarningEventBuilderFactory factory) 
         {
             this.logger = logger ?? throw new ArgumentNullException(nameof(logger));
             this.collectionPeriodService = collectionPeriodService ?? throw new ArgumentNullException(nameof(collectionPeriodService));
             this.repository = repository ?? throw new ArgumentNullException(nameof(repository));
+            this.factory = factory;
         }
         public async Task Process(CalculateGrowthAndSkillsPayments message)
         {
@@ -42,6 +46,8 @@ namespace SFA.DAS.Payments.EarningEvents.EarningsBridge.Application.Processors
             logger.LogDebug($"Processing earnings earning event Ukprn: {message.UKPRN} Id: {message.EarningsId} for Year: {openPeriod.AcademicYear} Period: {openPeriod.Period}");
             var earningEventId = UUIDNext.Uuid.NewDatabaseFriendly(UUIDNext.Database.SqlServer);
             //  map to destination earning event
+            var builder = factory.Create(message.Training.CourseType);
+            var earningEvent = builder.Build(message, openPeriod.AcademicYear, openPeriod.Period);
             //  publish earning event
             await repository.SaveProcessedOn(message.EarningsId, openPeriod.AcademicYear, openPeriod.Period, earningEventId, DateTime.UtcNow);
             logger.LogInformation($"Finished processing earning event Ukprn: {message.UKPRN} Id: {message.EarningsId} for Year: {openPeriod.AcademicYear} Period: {openPeriod.Period}");

@@ -1,12 +1,13 @@
 ﻿// ReSharper disable InconsistentNaming
 
 using SFA.DAS.Payments.EarningEvents.Messages.External.Commands;
+using SFA.DAS.Payments.Messages.Common.Events;
 
 namespace SFA.DAS.Payments.EarningEvents.EarningsBridge.Application.Services.Builders;
 
 public interface IEarningEventBuilder
 {
-    Messages.Events.EarningEvent Map(CalculateGrowthAndSkillsPayments source, short academicYear, byte period);
+    IEarningEvent Build(CalculateGrowthAndSkillsPayments source, short academicYear, byte period);
 }
 
 

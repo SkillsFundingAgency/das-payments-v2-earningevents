@@ -14,6 +14,7 @@ using SFA.DAS.Payments.EarningEvents.EarningsBridge.Application.Mapping;
 using SFA.DAS.Payments.EarningEvents.EarningsBridge.Application.Processors;
 using SFA.DAS.Payments.EarningEvents.EarningsBridge.Application.Repositories;
 using SFA.DAS.Payments.EarningEvents.EarningsBridge.Application.Services;
+using SFA.DAS.Payments.EarningEvents.EarningsBridge.Application.Services.Builders;
 using SFA.DAS.Payments.EarningEvents.EarningsBridge.Application.Validators;
 using SFA.DAS.Payments.EarningEvents.EarningsBridge.Function;
 
@@ -87,12 +88,17 @@ builder.Services.AddScoped<IPaymentsServiceBusPublisher, PaymentsServiceBusPubli
 });
 
 builder.Services.AddScoped<ICollectionPeriodService, CollectionPeriodService>();
+builder.Services.AddHostedService<ServiceBusQueueManager>();
+
+builder.Services.AddScoped<IReceivedEarningsProcessor, ReceivedEarningsProcessor>();
+builder.Services.AddScoped<IEarningsProcessor, EarningsProcessor>();
+
+builder.Services.AddScoped<IEarningEventBuilderFactory, EarningEventBuilderFactory>();
+builder.Services.AddScoped<IEarningsVersionValidator, EarningsVersionValidator>();
+
 builder.Services.AddScoped<IGSLEarningsService, GSLEarningsService>();
 builder.Services.AddScoped<IPendingEarningsReprocessor, PendingEarningsReprocessor>();
 
-builder.Services.AddScoped<IReceivedEarningsProcessor, ReceivedEarningsProcessor>();
-builder.Services.AddScoped<IEarningsVersionValidator, EarningsVersionValidator>();
 builder.Services.AddScoped<IGrowthAndSkillsMapper, GrowthAndSkillsMapper>();
-builder.Services.AddHostedService<ServiceBusQueueManager>();
 
 builder.Build().Run();
