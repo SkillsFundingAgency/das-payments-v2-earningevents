@@ -207,6 +207,33 @@ namespace SFA.DAS.Payments.EarningEvents.EarningsBridge.Application.UnitTests.Pr
                     It.Is<short>(ay => ay==2627),It.Is<byte>(p => p==5)), Times.Once);
         }
 
+        [Test]
+        public async Task Publishes_Earning_Event()
+        {
+            var processor = mocker.CreateInstance<EarningsProcessor>();
+            await processor.Process(message);
+
+            mocker.GetMock<IPaymentsServiceBusPublisher>()
+                .Verify(p => p.Publish(It.IsAny<IEarningEvent>()), Times.Once);                
+        }
+
+        [Test]
+        public async Task Publishes_Earning_Event_For_All_Open_Periods()
+        {
+            var processor = mocker.CreateInstance<EarningsProcessor>();
+            mocker.GetMock<ICollectionPeriodService>()
+                .Setup(s => s.GetOpenCollectionPeriods())
+                .ReturnsAsync(new List<CollectionPeriodModel>
+                {
+                    new CollectionPeriodModel { AcademicYear = 2627, Period = 1 },
+                    new CollectionPeriodModel { AcademicYear = 2526, Period = 13 }
+                });
+            await processor.Process(message);
+
+            mocker.GetMock<IPaymentsServiceBusPublisher>()
+                .Verify(p => p.Publish(It.IsAny<IEarningEvent>()), Times.Exactly(2));
+        }
+
 
         [Test]
         public async Task Record_Processed_Period_For_All_Open_Collection_Periods()
