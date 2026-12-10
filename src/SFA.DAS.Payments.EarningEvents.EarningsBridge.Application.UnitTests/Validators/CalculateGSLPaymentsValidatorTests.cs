@@ -3,7 +3,7 @@ using SFA.DAS.Payments.EarningEvents.EarningsBridge.Application.Validators;
 using SFA.DAS.Payments.EarningEvents.Messages.External;
 using SFA.DAS.Payments.EarningEvents.Messages.External.Commands;
 
-namespace SFA.DAS.Payments.EarningEvents.EarningsBridge.Application.UnitTests
+namespace SFA.DAS.Payments.EarningEvents.EarningsBridge.Application.UnitTests.Validators
 {
     [TestFixture]
     // ReSharper disable once InconsistentNaming

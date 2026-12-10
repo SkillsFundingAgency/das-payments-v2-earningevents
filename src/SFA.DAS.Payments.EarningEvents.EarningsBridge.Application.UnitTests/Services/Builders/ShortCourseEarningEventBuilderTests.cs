@@ -84,11 +84,11 @@ public class ShortCourseEarningEventBuilderTests
     }
 
     [Test]
-    public async Task Builds_GSLApprenticeship_Earning_Event()
+    public async Task Builds_GSLShortCourse_Earning_Event()
     {
-        var builder = mocker.CreateInstance<ApprenticeshipEarningEventBuilder>();
+        var builder = mocker.CreateInstance<ShortCourseEarningEventBuilder>();
         var earningEvent = builder.Build(message, 2627, 1);
         earningEvent.Should().NotBeNull();
-        earningEvent.Should().BeAssignableTo<ApprenticeshipEarningEventBuilder>();
+        earningEvent.Should().BeAssignableTo<GSLShortCourseEarningsEvent>();
     }
 }

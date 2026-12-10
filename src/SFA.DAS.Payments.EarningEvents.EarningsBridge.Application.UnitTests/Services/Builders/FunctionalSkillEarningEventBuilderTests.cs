@@ -84,11 +84,11 @@ public class FunctionalSkillEarningEventBuilderTests
     }
 
     [Test]
-    public async Task Builds_GSLApprenticeship_Earning_Event()
+    public async Task Builds_GSLFunctionalSkill_Earning_Event()
     {
         var builder = mocker.CreateInstance<FunctionalSkillEarningEventBuilder>();
         var earningEvent = builder.Build(message, 2627, 1);
         earningEvent.Should().NotBeNull();
-        earningEvent.Should().BeAssignableTo<FunctionalSkillEarningEventBuilder>();
+        earningEvent.Should().BeAssignableTo<GSLFunctionalSkillEarningsEvent>();
     }
 }

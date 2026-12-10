@@ -11,7 +11,7 @@ namespace SFA.DAS.Payments.EarningEvents.EarningsBridge.Application.Mapping
         void Map(CalculateGrowthAndSkillsPayments source, CollectionPeriodModel collectionPeriod, GSLFunctionalSkillEarningsEvent destination);
     }
 
-    public class GSLFunctionalSkillMapper : GrowthAndSkillsMapper, IGSLFunctionalSkillMapper
+    public class GSLFunctionalSkillMapper : IGSLFunctionalSkillMapper
     {
         public void Map(CalculateGrowthAndSkillsPayments source, CollectionPeriodModel collectionPeriod, GSLFunctionalSkillEarningsEvent destination)
         {

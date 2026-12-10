@@ -91,6 +91,6 @@ public class ApprenticeshipEarningEventBuilderTests
         var builder = mocker.CreateInstance<ApprenticeshipEarningEventBuilder>();
         var earningEvent = builder.Build(message, 2627, 1);
         earningEvent.Should().NotBeNull();
-        earningEvent.Should().BeAssignableTo<ApprenticeshipEarningEventBuilder>();
+        earningEvent.Should().BeAssignableTo<GSLApprenticeshipEarningsEvent>();
     }
 }
