@@ -10,6 +10,7 @@ using SFA.DAS.Payments.EarningEvents.Messages.External.Commands;
 
 namespace SFA.DAS.Payments.EarningEvents.EarningsBridge.Application.UnitTests.Services.Builders;
 
+
 [TestFixture]
 public class ApprenticeshipEarningEventBuilderTests
 {
@@ -30,7 +31,7 @@ public class ApprenticeshipEarningEventBuilderTests
                 CourseType = Messages.External.CourseType.Apprenticeship,
                 CourseCode = "1234",
                 CourseReference = "ZSC00123",
-                LearningType = Messages.External.LearningType.ApprenticeshipUnit,
+                LearningType = Messages.External.LearningType.Apprenticeship,
                 StartDate = new DateTime(DateTime.Now.Year, 1, 1),
                 TrainingStatus = Messages.External.TrainingStatus.Continuing,
                 AgeAtStartOfTraining = 25,
@@ -70,7 +71,7 @@ public class ApprenticeshipEarningEventBuilderTests
                                         },
                                         Amount = 2000m,
                                         DeliveryPeriod = 1,
-                                        EarningType = Messages.External.EarningType.Milestone1,
+                                        EarningType = Messages.External.EarningType.Learning,
                                         LearningId = 123456
                                     }
                                 }
@@ -90,5 +91,6 @@ public class ApprenticeshipEarningEventBuilderTests
         var builder = mocker.CreateInstance<ApprenticeshipEarningEventBuilder>();
         var earningEvent = builder.Build(message, 2627, 1);
         earningEvent.Should().NotBeNull();
+        earningEvent.Should().BeAssignableTo<ApprenticeshipEarningEventBuilder>();
     }
 }

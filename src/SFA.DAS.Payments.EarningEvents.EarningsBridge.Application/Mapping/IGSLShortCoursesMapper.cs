@@ -4,9 +4,9 @@ using SFA.DAS.Payments.Model.Core.Entities;
 
 namespace SFA.DAS.Payments.EarningEvents.EarningsBridge.Application.Mapping
 {
-    public interface IGSLShortCoursesMapper : IGrowthAndSkillsMapper
+    public interface IGSLShortCoursesMapper
     {
-        IEnumerable<GSLShortCourseEarningsEvent> MapToShortCourseEarningEvents(CalculateGrowthAndSkillsPayments source, IEnumerable<CollectionPeriodModel> openCollectionPeriods);
+        void Map(CalculateGrowthAndSkillsPayments source, CollectionPeriodModel openCollectionPeriod, GSLShortCourseEarningsEvent destination);
 
     }
 }

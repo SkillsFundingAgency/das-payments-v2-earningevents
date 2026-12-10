@@ -27,12 +27,20 @@ namespace SFA.DAS.Payments.EarningEvents.EarningsBridge.Application.UnitTests
     {
         private CalculateGrowthAndSkillsPayments _message;
         private GSLShortCoursesMapper _sut;
+        private GSLShortCourseEarningsEvent earningEvent;
+        private CollectionPeriodModel collectionPeriod;
 
         [SetUp]
         public void Setup()
         {
             _sut = new GSLShortCoursesMapper();
-
+            earningEvent = new GSLShortCourseEarningsEvent();
+            collectionPeriod = new CollectionPeriodModel
+            {
+                AcademicYear = 2526,
+                Period = 1,
+                Status = CollectionPeriodStatus.Open
+            };
             _message = new CalculateGrowthAndSkillsPayments
             {
                 EarningsId = Guid.NewGuid(),
@@ -124,125 +132,15 @@ namespace SFA.DAS.Payments.EarningEvents.EarningsBridge.Application.UnitTests
         public void Properties_are_mapped_from_inbound_message_to_short_course_earning_events()
         {
             // Arrange
-            var collectionPeriods = new List<CollectionPeriodModel>
-            {
-                new CollectionPeriodModel
-                {
-                    AcademicYear = 2526,
-                    Period = 1,
-                    Status = CollectionPeriodStatus.Open
-                }
-            };
             
             // Act
-            var earningEvents = _sut.MapToShortCourseEarningEvents(_message, collectionPeriods);
+            _sut.Map(_message, collectionPeriod, earningEvent);
             
-            // Assert
-            var earningEvent = earningEvents.Single();
+            // Assert            
             var expectedFundingLineType = "GSO Short Courses (Apprenticeship Units) Levy";
-            VerifyEarningsAndPricePeriods(earningEvent, expectedFundingLineType, collectionPeriods[0].Period, 2526);
+            VerifyEarningsAndPricePeriods(earningEvent, expectedFundingLineType, collectionPeriod.Period, 2526);
         }
-
-        [Test]
-        public void Properties_are_mapped_from_inbound_message_to_short_course_earning_events_over_multiple_academic_years()
-        {
-            // Arrange
-            var collectionPeriods = new List<CollectionPeriodModel>
-            {
-                new CollectionPeriodModel
-                {
-                    AcademicYear = 2526,
-                    Period = 14,
-                    Status = CollectionPeriodStatus.Open
-                },
-                new CollectionPeriodModel
-                {
-                    AcademicYear = 2627,
-                    Period = 2,
-                    Status = CollectionPeriodStatus.Open
-                }
-            };
-
-            _message.Earnings = new List<Earnings>
-            {
-                new Earnings
-                {
-                    AcademicYear = 2526,
-                    PricePeriods = new List<PricePeriod>
-                    {
-                        new PricePeriod
-                        {
-                            StartDate = new DateTime(2026, 1, 1),
-                            Price = 5000m,
-                            EndDate = new DateTime(2026, 1, 31),
-                            CompletionAmount = 1000m,
-                            InstalmentAmount = 2000m,
-                            NumberOfInstalments = 2,
-                            Periods = new List<EarningPeriod>
-                            {
-                                new EarningPeriod
-                                {
-                                    Employer = new Employer
-                                    {
-                                        EmployerType = EmployerType.Levy,
-                                        AccountId = 10000,
-                                        FundingAccountId = 10000
-                                    },
-                                    Amount = 2000m,
-                                    DeliveryPeriod = 1,
-                                    EarningType = EarningType.Milestone1,
-                                    LearningId = 123456
-                                }
-                            }
-                        }
-                    }
-                },
-                new Earnings
-                {
-                    AcademicYear = 2627,
-                    PricePeriods = new List<PricePeriod>
-                    {
-                        new PricePeriod
-                        {
-                            StartDate = new DateTime(2027, 1, 1),
-                            Price = 4000m,
-                            EndDate = new DateTime(2027, 1, 31),
-                            CompletionAmount = 1500m,
-                            InstalmentAmount = 1000m,
-                            NumberOfInstalments = 2,
-                            Periods = new List<EarningPeriod>
-                            {
-                                new EarningPeriod
-                                {
-                                    Employer = new Employer
-                                    {
-                                        EmployerType = EmployerType.Levy,
-                                        AccountId = 10000,
-                                        FundingAccountId = 10000
-                                    },
-                                    Amount = 2000m,
-                                    DeliveryPeriod = 1,
-                                    EarningType = EarningType.Completion,
-                                    LearningId = 123456
-                                }
-                            }
-                        }
-                    }
-                }
-            };
-
-            // Act
-            var earningEvents = _sut.MapToShortCourseEarningEvents(_message, collectionPeriods);
-
-            // Assert
-            earningEvents.Should().HaveCount(2);
-            var firstEarningEvent = earningEvents.Single(x => x.CollectionPeriod.AcademicYear == 2526);
-            var secondEarningEvent = earningEvents.Single(x => x.CollectionPeriod.AcademicYear == 2627);
-
-            var expectedFundingLineType = "GSO Short Courses (Apprenticeship Units) Levy";
-            VerifyEarningsAndPricePeriods(firstEarningEvent, expectedFundingLineType, collectionPeriods[0].Period, 2526);
-            VerifyEarningsAndPricePeriods(secondEarningEvent, expectedFundingLineType, collectionPeriods[1].Period, 2627);
-        }
+        
 
         [Test]
         public void Multiple_earning_periods_within_the_same_price_period_are_mapped()
@@ -297,82 +195,44 @@ namespace SFA.DAS.Payments.EarningEvents.EarningsBridge.Application.UnitTests
                 }
             };
 
-            var collectionPeriods = new List<CollectionPeriodModel>
-            {
-                new CollectionPeriodModel
-                {
-                    AcademicYear = 2526,
-                    Period = 1,
-                    Status = CollectionPeriodStatus.Open
-                }
-            };
 
             // Act
-            var earningEvents = _sut.MapToShortCourseEarningEvents(_message, collectionPeriods);
+            _sut.Map(_message, collectionPeriod, earningEvent);
 
             // Assert
-            earningEvents.Should().ContainSingle();
-            var earningEvent = earningEvents.Single();
             var expectedFundingLineType = "GSO Short Courses (Apprenticeship Units) Levy";
-            VerifyEarningsAndPricePeriods(earningEvent, expectedFundingLineType, collectionPeriods[0].Period, 2526);
+            VerifyEarningsAndPricePeriods(earningEvent, expectedFundingLineType, collectionPeriod.Period, 2526);
         }
 
         [Test]
         public void TrainingStatus_is_mapped_correctly_for_completed_courses()
         {
             // Arrange
-            var collectionPeriods = new List<CollectionPeriodModel>
-            {
-                new CollectionPeriodModel
-                {
-                    AcademicYear = 2526,
-                    Period = 1,
-                    Status = CollectionPeriodStatus.Open
-                }
-            };
             _message.Training.TrainingStatus = TrainingStatus.Completed;
 
             // Act
-            var earningEvents = _sut.MapToShortCourseEarningEvents(_message, collectionPeriods);
+            _sut.Map(_message, collectionPeriod, earningEvent);
 
             // Assert
-            earningEvents.Single().PriceEpisodes.Should().OnlyContain(x => x.Completed);
+            earningEvent.PriceEpisodes.Should().OnlyContain(x => x.Completed);
         }
 
         [Test]
         public void StandardCode_is_zero_when_course_type_is_short_course()
         {
             // Arrange
-            var collectionPeriods = new List<CollectionPeriodModel>
-            {
-                new CollectionPeriodModel
-                {
-                    AcademicYear = 2526,
-                    Period = 1,
-                    Status = CollectionPeriodStatus.Open
-                }
-            };
-
+            
             // Act
-            var earningEvents = _sut.MapToShortCourseEarningEvents(_message, collectionPeriods);
+            _sut.Map(_message, collectionPeriod, earningEvent);
 
             // Assert
-            earningEvents.Single().LearningAim.StandardCode.Should().Be(0);
+            earningEvent.LearningAim.StandardCode.Should().Be(0);
         }
 
         [Test]
         public void FundingLineType_is_mapped_correctly_for_non_levy_employers()
         {
             // Arrange
-            var collectionPeriods = new List<CollectionPeriodModel>
-            {
-                new CollectionPeriodModel
-                {
-                    AcademicYear = 2526,
-                    Period = 1,
-                    Status = CollectionPeriodStatus.Open
-                }
-            };
             foreach (var earning in _message.Earnings)
             {
                 foreach (var pricePeriod in earning.PricePeriods)
@@ -385,10 +245,9 @@ namespace SFA.DAS.Payments.EarningEvents.EarningsBridge.Application.UnitTests
             }
 
             // Act
-            var earningEvents = _sut.MapToShortCourseEarningEvents(_message, collectionPeriods);
+            _sut.Map(_message, collectionPeriod, earningEvent);
 
             // Assert
-            var earningEvent = earningEvents.Single();
             var expectedFundingLineType = "GSO Short Courses (Apprenticeship Units) Non-Levy";
             foreach (var priceEpisode in earningEvent.PriceEpisodes)
             {
@@ -421,10 +280,9 @@ namespace SFA.DAS.Payments.EarningEvents.EarningsBridge.Application.UnitTests
             }
 
             // Act
-            var earningEvents = _sut.MapToShortCourseEarningEvents(_message, collectionPeriods);
+            _sut.Map(_message, collectionPeriod, earningEvent);
 
-            // Assert
-            var earningEvent = earningEvents.Single();
+            // Assert            
             foreach (var earning in earningEvent.Earnings)
             {
                 foreach (var earningPeriod in earning.Periods)
@@ -457,10 +315,10 @@ namespace SFA.DAS.Payments.EarningEvents.EarningsBridge.Application.UnitTests
             // Act
             _message.Training.StartDate = startDate;
             _message.Training.AgeAtStartOfTraining = apprenticeAge;
-            var earningEvents = _sut.MapToShortCourseEarningEvents(_message, collectionPeriods);
+            _sut.Map(_message, collectionPeriod, earningEvent);
 
             // Assert
-            var earningEvent = earningEvents.First();
+            
             foreach (var earning in earningEvent.Earnings)
             {
                 foreach (var earningPeriod in earning.Periods)
@@ -495,10 +353,9 @@ namespace SFA.DAS.Payments.EarningEvents.EarningsBridge.Application.UnitTests
             }
 
             // Act
-            var earningEvents = _sut.MapToShortCourseEarningEvents(_message, collectionPeriods);
+            _sut.Map(_message, collectionPeriod, earningEvent);
 
             // Assert
-            var earningEvent = earningEvents.Single();
             foreach (var earning in earningEvent.Earnings)
             {
                 foreach (var earningPeriod in earning.Periods)
@@ -521,18 +378,18 @@ namespace SFA.DAS.Payments.EarningEvents.EarningsBridge.Application.UnitTests
                 }
             };
 
-            var firstEarningEvents = _sut.MapToShortCourseEarningEvents(_message, collectionPeriods).ToList();
+            _sut.Map(_message,collectionPeriod,earningEvent);
 
             Thread.Sleep(100);
 
-            var secondEarningEvents = _sut.MapToShortCourseEarningEvents(_message, collectionPeriods).ToList();
+            var secondEarningEvent = new GSLShortCourseEarningsEvent();
+            _sut.Map(_message, collectionPeriod, secondEarningEvent);
 
-            firstEarningEvents.Should().ContainSingle();
-            secondEarningEvents.Should().ContainSingle();
-            firstEarningEvents[0].EventId.Should().NotBe(secondEarningEvents[0].EventId);
+            
+            earningEvent.EventId.Should().NotBe(secondEarningEvent.EventId);
 
-            var firstEventIdDecodesToTimestamp = UuidDecoder.TryDecodeTimestamp(firstEarningEvents[0].EventId, out var firstEventDateTime);
-            var secondEventIdDecodesToTimestamp = UuidDecoder.TryDecodeTimestamp(secondEarningEvents[0].EventId, out var secondEventDateTime);
+            var firstEventIdDecodesToTimestamp = UuidDecoder.TryDecodeTimestamp(earningEvent.EventId, out var firstEventDateTime);
+            var secondEventIdDecodesToTimestamp = UuidDecoder.TryDecodeTimestamp(secondEarningEvent.EventId, out var secondEventDateTime);
             firstEventIdDecodesToTimestamp.Should().BeTrue();
             secondEventIdDecodesToTimestamp.Should().BeTrue();
             secondEventDateTime.Should().BeAfter(firstEventDateTime);

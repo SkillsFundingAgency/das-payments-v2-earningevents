@@ -62,7 +62,7 @@ builder.Services.AddScoped<IEarningsRepository, EarningsRepository>();
 //builder.Services.AddScoped<IGSLProcessor,GSLApprenticeshipPaymentsProcessor>();
 //builder.Services.AddScoped<IGSLProcessor, GSLShortCoursePaymentsProcessor>();
 //builder.Services.AddScoped<IGSLProcessor, GSLFunctionalSkillProcessor>();
-builder.Services.AddScoped<IGSLProcessorFactory, GSLProcessorFactory>();
+//builder.Services.AddScoped<IGSLProcessorFactory, GSLProcessorFactory>();
 
 
 builder.Services.AddHttpClient<ICollectionPeriodApiClient, CollectionPeriodApiClient>((sp, client) =>
