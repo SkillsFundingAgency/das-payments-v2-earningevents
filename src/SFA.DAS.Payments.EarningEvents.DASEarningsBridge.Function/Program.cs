@@ -55,13 +55,13 @@ builder.Services.AddScoped<IGSLFunctionalSkillMapper, GSLFunctionalSkillMapper>(
 builder.Services.AddScoped<ICalculateGrowthAndSkillsPaymentsHandler, CalculateGrowthAndSkillsPaymentsHandler>();
 builder.Services.AddScoped<ICalculateGSLPaymentsValidator, CalculateGSLPaymentsValidator>();
 builder.Services.AddScoped<IEarningsRepository, EarningsRepository>();
-builder.Services.AddScoped<GSLApprenticeshipPaymentsProcessor>();
-builder.Services.AddScoped<GSLShortCoursePaymentsProcessor>();
-builder.Services.AddScoped<GSLFunctionalSkillProcessor>();
-builder.Services.AddScoped<UnsupportedLearningTypeProcessor>();
-builder.Services.AddScoped<IGSLProcessor,GSLApprenticeshipPaymentsProcessor>();
-builder.Services.AddScoped<IGSLProcessor, GSLShortCoursePaymentsProcessor>();
-builder.Services.AddScoped<IGSLProcessor, GSLFunctionalSkillProcessor>();
+//builder.Services.AddScoped<GSLApprenticeshipPaymentsProcessor>();
+//builder.Services.AddScoped<GSLShortCoursePaymentsProcessor>();
+//builder.Services.AddScoped<GSLFunctionalSkillProcessor>();
+//builder.Services.AddScoped<UnsupportedLearningTypeProcessor>();
+//builder.Services.AddScoped<IGSLProcessor,GSLApprenticeshipPaymentsProcessor>();
+//builder.Services.AddScoped<IGSLProcessor, GSLShortCoursePaymentsProcessor>();
+//builder.Services.AddScoped<IGSLProcessor, GSLFunctionalSkillProcessor>();
 builder.Services.AddScoped<IGSLProcessorFactory, GSLProcessorFactory>();
 
 

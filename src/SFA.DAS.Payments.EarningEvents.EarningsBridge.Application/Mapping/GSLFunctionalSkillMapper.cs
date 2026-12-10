@@ -6,7 +6,7 @@ using SFA.DAS.Payments.Model.Core.Incentives;
 
 namespace SFA.DAS.Payments.EarningEvents.EarningsBridge.Application.Mapping
 {
-    public interface IGSLFunctionalSkillMapper: IGrowthAndSkillsMapper
+    public interface IGSLFunctionalSkillMapper
     {
         void Map(CalculateGrowthAndSkillsPayments source, CollectionPeriodModel collectionPeriod, GSLFunctionalSkillEarningsEvent destination);
     }
