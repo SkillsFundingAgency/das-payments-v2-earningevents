@@ -142,9 +142,9 @@ namespace SFA.DAS.Payments.EarningEvents.EarningsBridge.Application.UnitTests.Ha
         public async Task Uses_Processor_To_Process_Received_Earnings()
         {
             // Arrange
-            var handler = mocker.CreateInstance<GSLCalculatePaymentsHandler>();
+            var handler = mocker.CreateInstance<CalculateGrowthAndSkillsPaymentsHandler>();
             // Act
-            await handler.HandleGslCalculatePaymentsMessage(message);
+            await handler.HandleMessage(message);
 
             mocker.GetMock<IReceivedEarningsProcessor>()
                 .Verify(p => p.ProcessEarnings(message), Times.Once);   

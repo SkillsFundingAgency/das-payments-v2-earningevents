@@ -11,9 +11,9 @@ namespace SFA.DAS.Payments.EarningEvents.EarningsBridge.Function
     public class DASEarningsReceiver
     {
         private readonly ILogger<DASEarningsReceiver> _logger;
-        private readonly IGSLCalculatePaymentsHandler _gslCalculatePaymentsHandler;
+        private readonly ICalculateGrowthAndSkillsPaymentsHandler _gslCalculatePaymentsHandler;
 
-        public DASEarningsReceiver(ILogger<DASEarningsReceiver> logger, IGSLCalculatePaymentsHandler gslCalculatePaymentsHandler)
+        public DASEarningsReceiver(ILogger<DASEarningsReceiver> logger, ICalculateGrowthAndSkillsPaymentsHandler gslCalculatePaymentsHandler)
         {
             _logger = logger;
             _gslCalculatePaymentsHandler = gslCalculatePaymentsHandler;
@@ -25,12 +25,12 @@ namespace SFA.DAS.Payments.EarningEvents.EarningsBridge.Function
             ServiceBusReceivedMessage message,
             ServiceBusMessageActions messageActions)
         {
-            _logger.LogInformation("Message ID: {id}", message.MessageId);
-            _logger.LogInformation("Message Body: {body}", message.Body);
-            _logger.LogInformation("Message Content-Type: {contentType}", message.ContentType);
+            _logger.LogDebug("Message ID: {id}", message.MessageId);
+            _logger.LogDebug("Message Body: {body}", message.Body);
+            _logger.LogDebug("Message Content-Type: {contentType}", message.ContentType);
 
             var growthAndSkillsPaymentsMessage = message.Body.ToObjectFromJson<CalculateGrowthAndSkillsPayments>();
-            await _gslCalculatePaymentsHandler.HandleGslCalculatePaymentsMessage(growthAndSkillsPaymentsMessage);
+            await _gslCalculatePaymentsHandler.HandleMessage(growthAndSkillsPaymentsMessage);
 
             await messageActions.CompleteMessageAsync(message);
         }

@@ -52,7 +52,7 @@ builder.Services.AddScoped<IGrowthAndSkillsMapper, GrowthAndSkillsMapper>();
 builder.Services.AddScoped<IGSLApprenticeshipsMapper, GSLApprenticeshipsMapper>();
 builder.Services.AddScoped<IGSLShortCoursesMapper, GSLShortCoursesMapper>();
 builder.Services.AddScoped<IGSLFunctionalSkillMapper, GSLFunctionalSkillMapper>();
-builder.Services.AddScoped<IGSLCalculatePaymentsHandler, GSLCalculatePaymentsHandler>();
+builder.Services.AddScoped<ICalculateGrowthAndSkillsPaymentsHandler, CalculateGrowthAndSkillsPaymentsHandler>();
 builder.Services.AddScoped<ICalculateGSLPaymentsValidator, CalculateGSLPaymentsValidator>();
 builder.Services.AddScoped<IEarningsRepository, EarningsRepository>();
 builder.Services.AddScoped<GSLApprenticeshipPaymentsProcessor>();

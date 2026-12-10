@@ -11,6 +11,6 @@ namespace SFA.DAS.Payments.EarningEvents.EarningsBridge.Application.Mapping
 {
     public interface IGSLApprenticeshipsMapper
     {
-        GSLApprenticeshipEarningsEvent Map(CalculateGrowthAndSkillsPayments source, short academicYear, byte period);
+        void Map(CalculateGrowthAndSkillsPayments source, short academicYear, byte period, GSLApprenticeshipEarningsEvent destination);
     }
 }

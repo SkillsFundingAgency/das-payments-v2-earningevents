@@ -5,6 +5,7 @@ using System.Threading.Tasks;
 using FluentAssertions;
 using Microsoft.Extensions.Logging;
 using Moq;
+using Moq.AutoMock;
 using NUnit.Framework;
 using SFA.DAS.Payments.EarningEvents.EarningsBridge.Application.Handlers;
 using SFA.DAS.Payments.EarningEvents.EarningsBridge.Application.Mapping;
@@ -32,18 +33,12 @@ namespace SFA.DAS.Payments.EarningEvents.EarningsBridge.Application.UnitTests
     {
         private CalculateGrowthAndSkillsPayments _message;
 
-        private CalculateGSLPaymentsValidator _validator;
-        private GrowthAndSkillsMapper _mapper;
-        private Mock<IGSLProcessor> _gslProcessor;
-        private Mock<IEarningsRepository> _repository;
-        private Mock<IGSLEarningsService> _gslService;
-        private Mock<ICollectionPeriodService> _collectionPeriodService;
-        private Mock<IGSLProcessorFactory> _processorFactory;
-        private Mock<ILogger<GSLCalculatePaymentsHandler>> _logger;
+        private AutoMocker _mocker;
         
         [SetUp]
         public void SetUp()
         {
+            _mocker = new AutoMocker(MockBehavior.Loose);
             _message = new CalculateGrowthAndSkillsPayments
             {
                 EarningsId = Guid.NewGuid(),
@@ -104,30 +99,12 @@ namespace SFA.DAS.Payments.EarningEvents.EarningsBridge.Application.UnitTests
                     }
                 }
             };
+        }
 
-            _validator = new CalculateGSLPaymentsValidator();
-            _mapper = new GrowthAndSkillsMapper();
-            _repository = new Mock<IEarningsRepository>();
-            _gslProcessor = new Mock<IGSLProcessor>();
-            _collectionPeriodService = new Mock<ICollectionPeriodService>();
-            _processorFactory = new Mock<IGSLProcessorFactory>();
-            _logger = new Mock<ILogger<GSLCalculatePaymentsHandler>>();
-            _gslService = new Mock<IGSLEarningsService>();
-            _processorFactory.Setup(x => x.CreateGSLProcessor(It.IsAny<SFA.DAS.Payments.EarningEvents.Model.CourseType>()))
-                .Returns(_gslProcessor.Object);
-
-            _repository.Setup(x => x.GetGrowthAndSkillsEarnings(It.IsAny<long>(), It.IsAny<long>(), It.IsAny<string>())).ReturnsAsync(new List<GrowthAndSkillsEarningModel>());
-            _gslService.Setup(x => x.CheckEarningsAreLatest(It.IsAny<List<GrowthAndSkillsEarningModel>>(), It.IsAny<Guid>())).Returns(true);
-            var collectionPeriods = new List<CollectionPeriodModel>
-            {
-                new CollectionPeriodModel
-                {
-                    AcademicYear = 2526,
-                    Period = 2,
-                    Status = CollectionPeriodStatus.Open
-                }
-            };
-            _collectionPeriodService.Setup(x => x.GetOpenCollectionPeriods()).ReturnsAsync(collectionPeriods);
+        [Test]
+        public async Task Uses_Received_Earnings_Processor()
+        {
+            var handler = _mocker.CreateInstance<CalculateGrowthAndSkillsPaymentsHandler>();
         }
         
         //[Test]

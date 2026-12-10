@@ -11,14 +11,14 @@ public class PendingEarningsReprocessor : IPendingEarningsReprocessor
     private readonly ICollectionPeriodService _collectionPeriodService;
     private readonly IEarningsRepository _repository;
     private readonly IGrowthAndSkillsMapper _mapper;
-    private readonly IGSLCalculatePaymentsHandler _handler;
+    private readonly ICalculateGrowthAndSkillsPaymentsHandler _handler;
     private readonly ILogger<PendingEarningsReprocessor> _logger;
 
     public PendingEarningsReprocessor(
         ICollectionPeriodService collectionPeriodService,
         IEarningsRepository repository,
         IGrowthAndSkillsMapper mapper,
-        IGSLCalculatePaymentsHandler handler,
+        ICalculateGrowthAndSkillsPaymentsHandler handler,
         ILogger<PendingEarningsReprocessor> logger)
     {
         _collectionPeriodService = collectionPeriodService;
@@ -43,7 +43,7 @@ public class PendingEarningsReprocessor : IPendingEarningsReprocessor
                 {
                     var message = _mapper.MapToCalculateGrowthAndSkillsPayments(earning);
 
-                    await _handler.HandleGslCalculatePaymentsMessage(message, isReprocessing: true);
+                    await _handler.HandleMessage(message, isReprocessing: true);
 
                     processedCount++;
                 }

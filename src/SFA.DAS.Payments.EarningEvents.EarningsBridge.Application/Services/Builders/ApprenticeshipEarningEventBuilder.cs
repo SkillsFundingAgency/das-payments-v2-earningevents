@@ -18,8 +18,9 @@ public class ApprenticeshipEarningEventBuilder : IEarningEventBuilder
 
     public IEarningEvent Build(CalculateGrowthAndSkillsPayments source, short academicYear, byte period)
     {
-        //TODO: Tidy up and move the code out of the legacy GSL Mappers
-        var earningEvent = mapper.Map(source, academicYear, period);
+        //TODO: Tidy up and move the code out of the legacy GSL Mappers        
+        var earningEvent = new GSLApprenticeshipEarningsEvent();
+        mapper.Map(source, academicYear, period, earningEvent);
         return earningEvent;
     }
 }

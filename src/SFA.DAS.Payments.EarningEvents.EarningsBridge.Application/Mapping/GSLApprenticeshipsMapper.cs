@@ -45,18 +45,16 @@ namespace SFA.DAS.Payments.EarningEvents.EarningsBridge.Application.Mapping
             (int)IncentiveEarningType.CareLeaverApprenticePayment
         };
 
-        public GSLApprenticeshipEarningsEvent? Map(CalculateGrowthAndSkillsPayments source, 
-            short academicYear, byte collectionPeriod)
+        public void Map(CalculateGrowthAndSkillsPayments source, 
+            short academicYear, byte collectionPeriod, GSLApprenticeshipEarningsEvent destination)
         {
-            var earningEvent = GenerateApprenticeshipEarningEvent(source, academicYear, collectionPeriod);
+            MapEventDetails(source, academicYear, collectionPeriod, destination);
             if (!source.Earnings.Any(e => e.AcademicYear == academicYear))
-                return earningEvent;
+                return;
 
-            earningEvent.OnProgrammeEarnings = MapToOnProgrammeEarnings(source, academicYear);
-            earningEvent.IncentiveEarnings = MapToIncentiveEarnings(source, academicYear);
-            earningEvent.PriceEpisodes = MapToEarningEventPriceEpisodes(source, academicYear);
-            
-            return earningEvent;            
+            destination.OnProgrammeEarnings = MapToOnProgrammeEarnings(source, academicYear);
+            destination.IncentiveEarnings = MapToIncentiveEarnings(source, academicYear);
+            destination.PriceEpisodes = MapToEarningEventPriceEpisodes(source, academicYear);
         }
 
         private List<Common.PriceEpisode> MapToEarningEventPriceEpisodes(CalculateGrowthAndSkillsPayments source, short academicYear)
@@ -178,44 +176,42 @@ namespace SFA.DAS.Payments.EarningEvents.EarningsBridge.Application.Mapping
                 : FundingLineType19Plus;
         }
 
-        private GSLApprenticeshipEarningsEvent GenerateApprenticeshipEarningEvent(
-            CalculateGrowthAndSkillsPayments source, short academicYear, byte collectionPeriod)
+        private void MapEventDetails(
+            CalculateGrowthAndSkillsPayments source, short academicYear, byte collectionPeriod, GSLApprenticeshipEarningsEvent destination)
         {
-            return new GSLApprenticeshipEarningsEvent
-                {
-                    JobId = 0,
-                    EventTime = DateTimeOffset.UtcNow,
-                    EventId = Uuid.NewDatabaseFriendly(Database.SqlServer),
-                    ExternalEarningsId = source.EarningsId,
-                    Ukprn = source.UKPRN,
-                    ContractType = ContractType.Act1,
-                    Learner = new Common.Learner { ReferenceNumber = source.Learner.Reference, Uln = source.Learner.ULN },
-                    LearningAim = new Common.LearningAim
-                    {
-                        Reference = source.Training.CourseReference,
-                        ProgrammeType = ApprenticeshipProgrammeType,
-                        StandardCode = int.TryParse(source.Training.CourseCode, out var courseCode) ? courseCode : 0,
-                        CourseCode = source.Training.CourseCode,
-                        FrameworkCode = 0,
-                        PathwayCode = 0,
-                        FundingLineType = MapFundingLineTypeForApprenticeship(source.Training.AgeAtStartOfTraining),
-                        SequenceNumber = 0,
-                        StartDate = source.Training.StartDate,
-                        LearningType = (LearningType)source.Training.LearningType
-                    },
-                    CollectionPeriod = new Common.CollectionPeriod
-                    {
-                        AcademicYear = academicYear,
-                        Period = collectionPeriod
-                    },
-                    AgeAtStartOfLearning = source.Training.AgeAtStartOfTraining,
-                    FundingPlatformType = FundingPlatformType.DigitalApprenticeshipService,
-                    IlrSubmissionDateTime = SqlDateTime.MinValue.Value,
-                    StartDate = source.Training.StartDate,
-                    OnProgrammeEarnings = new List<OnProgrammeEarning>(),
-                    IncentiveEarnings = new List<IncentiveEarning>(),
-                    PriceEpisodes = new List<Common.PriceEpisode>()
-                };
+            destination.JobId = 0;
+            destination.EventTime = DateTimeOffset.UtcNow;
+            destination.EventId = Uuid.NewDatabaseFriendly(Database.SqlServer);
+            destination.ExternalEarningsId = source.EarningsId;
+            destination.Ukprn = source.UKPRN;
+            destination.ContractType = ContractType.Act1;
+            destination.Learner = new Common.Learner { ReferenceNumber = source.Learner.Reference, Uln = source.Learner.ULN };
+            destination.LearningAim = new Common.LearningAim
+            {
+                Reference = source.Training.CourseReference,
+                ProgrammeType = ApprenticeshipProgrammeType,
+                StandardCode = int.TryParse(source.Training.CourseCode, out var courseCode) ? courseCode : 0,
+                CourseCode = source.Training.CourseCode,
+                FrameworkCode = 0,
+                PathwayCode = 0,
+                FundingLineType = MapFundingLineTypeForApprenticeship(source.Training.AgeAtStartOfTraining),
+                SequenceNumber = 0,
+                StartDate = source.Training.StartDate,
+                LearningType = (LearningType)source.Training.LearningType
+            };
+            destination.CollectionPeriod = new Common.CollectionPeriod
+            {
+                AcademicYear = academicYear,
+                Period = collectionPeriod
+            };
+            destination.AgeAtStartOfLearning = source.Training.AgeAtStartOfTraining;
+            destination.FundingPlatformType = FundingPlatformType.DigitalApprenticeshipService;
+            destination.IlrSubmissionDateTime = SqlDateTime.MinValue.Value;
+            destination.StartDate = source.Training.StartDate;
+            destination.OnProgrammeEarnings = new List<OnProgrammeEarning>();
+            destination.IncentiveEarnings = new List<IncentiveEarning>();
+            destination.PriceEpisodes = new List<Common.PriceEpisode>();
+                
         }
     }
 }

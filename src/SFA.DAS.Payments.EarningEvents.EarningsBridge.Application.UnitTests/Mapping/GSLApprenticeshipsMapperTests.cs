@@ -14,19 +14,20 @@ using EmployerType = SFA.DAS.Payments.EarningEvents.Messages.External.EmployerTy
 using LearningType = SFA.DAS.Payments.EarningEvents.Messages.External.LearningType;
 using TrainingStatus = SFA.DAS.Payments.EarningEvents.Messages.External.TrainingStatus;
 
-namespace SFA.DAS.Payments.EarningEvents.EarningsBridge.Application.UnitTests
+namespace SFA.DAS.Payments.EarningEvents.EarningsBridge.Application.UnitTests.Mapping
 {
     [TestFixture]
     public class GSLApprenticeshipsMapperTests
     {
         private CalculateGrowthAndSkillsPayments _message;
         private GSLApprenticeshipsMapper _sut;
+        private GSLApprenticeshipEarningsEvent _earningEvent;
 
         [SetUp]
         public void Setup()
         {
             _sut = new GSLApprenticeshipsMapper();
-
+            _earningEvent = new GSLApprenticeshipEarningsEvent();
             _message = new CalculateGrowthAndSkillsPayments
             {
                 EarningsId = Guid.NewGuid(),
@@ -118,9 +119,9 @@ namespace SFA.DAS.Payments.EarningEvents.EarningsBridge.Application.UnitTests
         [Test]
         public void Properties_Are_Mapped_From_Inbound_Message_To_Apprenticeship_Earning_Events()
         {
-            var earningEvent = _sut.Map(_message, 2526, 1);
-            earningEvent.Should().NotBeNull();
-            VerifyEarningEvent(earningEvent, 1, 2526);
+            _sut.Map(_message, 2526, 1, _earningEvent);
+            _earningEvent.Should().NotBeNull();
+            VerifyEarningEvent(_earningEvent, 1, 2526);
         }
 
 
@@ -132,9 +133,9 @@ namespace SFA.DAS.Payments.EarningEvents.EarningsBridge.Application.UnitTests
                 new CollectionPeriodModel { AcademicYear = 2526, Period = 1, Status = CollectionPeriodStatus.Open }
             };
 
-            var earningEvent = _sut.Map(_message, 2526, 1);
-            earningEvent.Should().NotBeNull();
-            earningEvent.ContractType.Should().Be(ContractType.Act1);
+            _sut.Map(_message, 2526, 1, _earningEvent);
+            _earningEvent.Should().NotBeNull();
+            _earningEvent.ContractType.Should().Be(ContractType.Act1);
         }
 
         [Test]
@@ -145,9 +146,9 @@ namespace SFA.DAS.Payments.EarningEvents.EarningsBridge.Application.UnitTests
                 new CollectionPeriodModel { AcademicYear = 2526, Period = 1, Status = CollectionPeriodStatus.Open }
             };
 
-            var earningEvent = _sut.Map(_message, 2526, 1);
+            _sut.Map(_message, 2526, 1, _earningEvent);
 
-            earningEvent.FundingPlatformType.Should().Be(FundingPlatformType.DigitalApprenticeshipService);
+            _earningEvent.FundingPlatformType.Should().Be(FundingPlatformType.DigitalApprenticeshipService);
         }
 
         [Test]
@@ -159,9 +160,9 @@ namespace SFA.DAS.Payments.EarningEvents.EarningsBridge.Application.UnitTests
             };
             _message.Training.TrainingStatus = TrainingStatus.Completed;
 
-            var earningEvent = _sut.Map(_message, 2526, 1);
+            _sut.Map(_message, 2526, 1, _earningEvent);
 
-            earningEvent.PriceEpisodes.First().Completed.Should().BeTrue();
+            _earningEvent.PriceEpisodes.First().Completed.Should().BeTrue();
         }
 
         [Test]
@@ -177,11 +178,11 @@ namespace SFA.DAS.Payments.EarningEvents.EarningsBridge.Application.UnitTests
                 }
             };
 
-            var earningEvent = _sut.Map(_message, 2526, 1);
+            _sut.Map(_message, 2526, 1, _earningEvent);
 
-            earningEvent.OnProgrammeEarnings.Should().HaveCount(2);
+            _earningEvent.OnProgrammeEarnings.Should().HaveCount(2);
 
-            earningEvent.OnProgrammeEarnings
+            _earningEvent.OnProgrammeEarnings
                 .Select(x => x.Type)
                 .Should()
                 .BeEquivalentTo(new[]
@@ -190,9 +191,9 @@ namespace SFA.DAS.Payments.EarningEvents.EarningsBridge.Application.UnitTests
                     OnProgrammeEarningType.Completion
                 });
 
-            earningEvent.IncentiveEarnings.Should().HaveCount(1);
+            _earningEvent.IncentiveEarnings.Should().HaveCount(1);
 
-            earningEvent.IncentiveEarnings.Single().Type
+            _earningEvent.IncentiveEarnings.Single().Type
                 .Should().Be(IncentiveEarningType.First16To18EmployerIncentive);
         }
 
@@ -207,9 +208,9 @@ namespace SFA.DAS.Payments.EarningEvents.EarningsBridge.Application.UnitTests
             var pricePeriodStartDate = new DateTime(2026, 1, 1);
             _message.Earnings.First().PricePeriods.First().StartDate = pricePeriodStartDate;
 
-            var earningEvent = _sut.Map(_message, 2526, 1);
+            _sut.Map(_message, 2526, 1, _earningEvent);
             
-            var priceEpisode = earningEvent.PriceEpisodes.Single();
+            var priceEpisode = _earningEvent.PriceEpisodes.Single();
             priceEpisode.StartDate.Should().Be(pricePeriodStartDate);
             priceEpisode.CourseStartDate.Should().Be(_message.Training.StartDate);
         }
@@ -224,9 +225,9 @@ namespace SFA.DAS.Payments.EarningEvents.EarningsBridge.Application.UnitTests
 
             _message.Training.AgeAtStartOfTraining = 25;
 
-            var earningEvent = _sut.Map(_message, 2526, 1);
+            _sut.Map(_message, 2526, 1, _earningEvent);
 
-            earningEvent         
+            _earningEvent         
                 .OnProgrammeEarnings.Single(x => x.Type == OnProgrammeEarningType.Learning)
                 .Periods.Single()
                 .SfaContributionPercentage
@@ -244,9 +245,9 @@ namespace SFA.DAS.Payments.EarningEvents.EarningsBridge.Application.UnitTests
             _message.Training.StartDate = new DateTime(2026, 8, 1);
             _message.Training.AgeAtStartOfTraining = 24;
 
-            var earningEvent = _sut.Map(_message, 2526, 1);
+            _sut.Map(_message, 2526, 1, _earningEvent);
 
-            earningEvent
+            _earningEvent
                 .OnProgrammeEarnings.Single(x => x.Type == OnProgrammeEarningType.Learning)
                 .Periods.Single()
                 .SfaContributionPercentage
@@ -266,9 +267,9 @@ namespace SFA.DAS.Payments.EarningEvents.EarningsBridge.Application.UnitTests
             _message.Earnings.First().PricePeriods.First().Periods.Single(p => p.EarningType == EarningType.Learning)
                 .Employer.EmployerType = EmployerType.NonLevy;
 
-            var earningEvent = _sut.Map(_message, 2526, 1);
+            _sut.Map(_message, 2526, 1, _earningEvent);
 
-            earningEvent
+            _earningEvent
                 .OnProgrammeEarnings.Single(x => x.Type == OnProgrammeEarningType.Learning)
                 .Periods.Single()
                 .SfaContributionPercentage
@@ -326,9 +327,9 @@ namespace SFA.DAS.Payments.EarningEvents.EarningsBridge.Application.UnitTests
                     }
                 }).ToList();
 
-            var earningEvent = _sut.Map(_message, 2526, 1);
+            _sut.Map(_message, 2526, 1, _earningEvent);
 
-            var learningPeriods = earningEvent.OnProgrammeEarnings
+            var learningPeriods = _earningEvent.OnProgrammeEarnings
                 .Where(x => x.Type == OnProgrammeEarningType.Learning)
                 .SelectMany(x => x.Periods).ToList();
 
@@ -369,12 +370,12 @@ namespace SFA.DAS.Payments.EarningEvents.EarningsBridge.Application.UnitTests
                     LearningId = 123456
                 }
             ];
-            var earningEvent = _sut.Map(_message, 2526, 1);
+            _sut.Map(_message, 2526, 1, _earningEvent);
 
 
-            earningEvent.OnProgrammeEarnings.Should().HaveCount(1);
+            _earningEvent.OnProgrammeEarnings.Should().HaveCount(1);
 
-            var balancing = earningEvent.OnProgrammeEarnings.Single();
+            var balancing = _earningEvent.OnProgrammeEarnings.Single();
 
             balancing.Type.Should().Be(OnProgrammeEarningType.Balancing);
 
@@ -403,9 +404,9 @@ namespace SFA.DAS.Payments.EarningEvents.EarningsBridge.Application.UnitTests
 
             incentivePeriod.Employer.FundingAccountId = 1234567;
 
-            var earningEvent = _sut.Map(_message, 2526, 1);
+            _sut.Map(_message, 2526, 1, _earningEvent);
 
-            var mappedPeriod = earningEvent.IncentiveEarnings.Single().Periods.Single();
+            var mappedPeriod = _earningEvent.IncentiveEarnings.Single().Periods.Single();
 
             mappedPeriod.TransferSenderAccountId.Should().Be(1234567);
         }
@@ -425,9 +426,9 @@ namespace SFA.DAS.Payments.EarningEvents.EarningsBridge.Application.UnitTests
 
             _message.Training.AgeAtStartOfTraining = 25;
 
-            var earningEvent = _sut.Map(_message, 2526, 1);
+            _sut.Map(_message, 2526, 1, _earningEvent);
 
-            earningEvent.IncentiveEarnings
+                    _earningEvent.IncentiveEarnings
                 .Single().Periods.Single().SfaContributionPercentage.Should().Be(0.75m);
         }
 
@@ -446,9 +447,9 @@ namespace SFA.DAS.Payments.EarningEvents.EarningsBridge.Application.UnitTests
 
             _message.Training.AgeAtStartOfTraining = 24;
 
-            var earningEvent = _sut.Map(_message, 2526, 1);
+            _sut.Map(_message, 2526, 1, _earningEvent);
 
-            earningEvent.IncentiveEarnings.Single().Periods.Single().SfaContributionPercentage.Should().Be(1m);
+            _earningEvent.IncentiveEarnings.Single().Periods.Single().SfaContributionPercentage.Should().Be(1m);
         }
 
 
@@ -464,9 +465,9 @@ namespace SFA.DAS.Payments.EarningEvents.EarningsBridge.Application.UnitTests
                     foreach (var earningPeriod in pricePeriod.Periods)
                         earningPeriod.Employer.FundingAccountId = 1234567;
 
-            var earningEvent = _sut.Map(_message, 2526, 1);
+            _sut.Map(_message, 2526, 1, _earningEvent   );
 
-            var learningPeriod = earningEvent.OnProgrammeEarnings.Single(x => x.Type == OnProgrammeEarningType.Learning).Periods.Single();
+            var learningPeriod = _earningEvent.OnProgrammeEarnings.Single(x => x.Type == OnProgrammeEarningType.Learning).Periods.Single();
             learningPeriod.TransferSenderAccountId.Should().Be(1234567);
         }
 
@@ -478,13 +479,13 @@ namespace SFA.DAS.Payments.EarningEvents.EarningsBridge.Application.UnitTests
                 new CollectionPeriodModel { AcademicYear = 2627, Period = 2, Status = CollectionPeriodStatus.Open }
             };
 
-            var earningEvent = _sut.Map(_message, 2627, 2);
+             _sut.Map(_message, 2627, 2, _earningEvent);
 
-            earningEvent.CollectionPeriod.AcademicYear.Should().Be(2627);
-            earningEvent.CollectionPeriod.Period.Should().Be(2);
-            earningEvent.PriceEpisodes.Should().BeEmpty();
-            earningEvent.OnProgrammeEarnings.Should().BeEmpty();
-            earningEvent.IncentiveEarnings.Should().BeEmpty();
+            _earningEvent.CollectionPeriod.AcademicYear.Should().Be(2627);
+            _earningEvent.CollectionPeriod.Period.Should().Be(2);
+            _earningEvent.PriceEpisodes.Should().BeEmpty();
+            _earningEvent.OnProgrammeEarnings.Should().BeEmpty();
+            _earningEvent.IncentiveEarnings.Should().BeEmpty();
         }
 
         [Test]
@@ -497,9 +498,9 @@ namespace SFA.DAS.Payments.EarningEvents.EarningsBridge.Application.UnitTests
 
             _message.Training.AgeAtStartOfTraining = 18;
 
-            var earningEvent = _sut.Map(_message, 2526, 1);
+            _sut.Map(_message, 2526, 1, _earningEvent);
 
-            earningEvent
+            _earningEvent
                 .PriceEpisodes.Single()
                 .FundingLineType
                 .Should().Be("16-18 Apprenticeship (Employer on App Service)");
@@ -515,9 +516,9 @@ namespace SFA.DAS.Payments.EarningEvents.EarningsBridge.Application.UnitTests
 
             _message.Training.AgeAtStartOfTraining = 19;
 
-            var earningEvent = _sut.Map(_message, 2526, 1);
+            _sut.Map(_message, 2526, 1, _earningEvent);
 
-            earningEvent
+            _earningEvent
             .PriceEpisodes.Single()
             .FundingLineType
             .Should().Be("19+ Apprenticeship (Employer on App Service)");
@@ -528,9 +529,9 @@ namespace SFA.DAS.Payments.EarningEvents.EarningsBridge.Application.UnitTests
         {
             var collectionPeriods = OpenCollectionPeriods();
 
-            var earningEvent = _sut.Map(_message, 2526, 1);
+            _sut.Map(_message, 2526, 1, _earningEvent);
 
-            earningEvent.PriceEpisodes.Single().Identifier.Should().Be("25-123456-01/01/2026");
+            _earningEvent.PriceEpisodes.Single().Identifier.Should().Be("25-123456-01/01/2026");
         }
 
         [Test]
@@ -558,11 +559,11 @@ namespace SFA.DAS.Payments.EarningEvents.EarningsBridge.Application.UnitTests
             var earnings = _message.Earnings.Single();
             earnings.PricePeriods = earnings.PricePeriods.Append(secondPricePeriod).ToList();
 
-            var earningEvent = _sut.Map(_message, 2526, 1);
+            _sut.Map(_message, 2526, 1, _earningEvent);
 
-            earningEvent.PriceEpisodes.Select(x => x.Identifier)
+            _earningEvent.PriceEpisodes.Select(x => x.Identifier)
                 .Should().BeEquivalentTo(new[] { "25-123456-01/01/2026", "25-123456-01/03/2026" });
-            var periods = earningEvent.OnProgrammeEarnings.SelectMany(x => x.Periods).ToList();
+            var periods = _earningEvent.OnProgrammeEarnings.SelectMany(x => x.Periods).ToList();
             periods.Where(x => x.Period == 1).Should().NotBeEmpty()
                 .And.OnlyContain(x => x.PriceEpisodeIdentifier == "25-123456-01/01/2026");
             periods.Where(x => x.Period == 8).Should().NotBeEmpty()

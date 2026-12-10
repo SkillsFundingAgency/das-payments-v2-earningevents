@@ -11,7 +11,7 @@ using SFA.DAS.Payments.EarningEvents.Messages.External.Commands;
 namespace SFA.DAS.Payments.EarningEvents.EarningsBridge.Application.UnitTests.Services.Builders;
 
 [TestFixture]
-public class ApprenticeshipEarningEventBuilderTests 
+public class ApprenticeshipEarningEventBuilderTests
 {
     private Moq.AutoMock.AutoMocker mocker;
     private CalculateGrowthAndSkillsPayments message;
@@ -81,15 +81,14 @@ public class ApprenticeshipEarningEventBuilderTests
         };
 
         mocker.GetMock<IGSLApprenticeshipsMapper>()
-            .Setup(x => x.Map(It.IsAny<CalculateGrowthAndSkillsPayments>(), It.IsAny<short>(), It.IsAny<byte>()))
-            .Returns(() => new GSLApprenticeshipEarningsEvent());
+            .Setup(x => x.Map(It.IsAny<CalculateGrowthAndSkillsPayments>(), It.IsAny<short>(), It.IsAny<byte>(), It.IsAny<GSLApprenticeshipEarningsEvent>()));
     }
 
     [Test]
     public async Task Builds_GSLApprenticeship_Earning_Event()
     {
-        var builder  = mocker.CreateInstance<ApprenticeshipEarningEventBuilder>();
-        var earningEvent = builder.Build(message,2627,1);
+        var builder = mocker.CreateInstance<ApprenticeshipEarningEventBuilder>();
+        var earningEvent = builder.Build(message, 2627, 1);
         earningEvent.Should().NotBeNull();
     }
 }

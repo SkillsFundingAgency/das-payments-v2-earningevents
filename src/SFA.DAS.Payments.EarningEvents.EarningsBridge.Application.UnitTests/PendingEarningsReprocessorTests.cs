@@ -17,7 +17,7 @@ namespace SFA.DAS.Payments.EarningEvents.EarningsBridge.Application.UnitTests
         private Mock<ICollectionPeriodService> _collectionPeriodService;
         private Mock<IEarningsRepository> _repository;
         private Mock<IGrowthAndSkillsMapper> _mapper;
-        private Mock<IGSLCalculatePaymentsHandler> _handler;
+        private Mock<ICalculateGrowthAndSkillsPaymentsHandler> _handler;
         private Mock<ILogger<PendingEarningsReprocessor>> _logger;
         private PendingEarningsReprocessor _sut;
 
@@ -27,7 +27,7 @@ namespace SFA.DAS.Payments.EarningEvents.EarningsBridge.Application.UnitTests
             _collectionPeriodService = new Mock<ICollectionPeriodService>();
             _repository = new Mock<IEarningsRepository>();
             _mapper = new Mock<IGrowthAndSkillsMapper>();
-            _handler = new Mock<IGSLCalculatePaymentsHandler>();
+            _handler = new Mock<ICalculateGrowthAndSkillsPaymentsHandler>();
             _logger = new Mock<ILogger<PendingEarningsReprocessor>>();
 
             _sut = new PendingEarningsReprocessor(_collectionPeriodService.Object, _repository.Object, _mapper.Object, _handler.Object, _logger.Object);
@@ -64,7 +64,7 @@ namespace SFA.DAS.Payments.EarningEvents.EarningsBridge.Application.UnitTests
 
             // Assert
             result.Should().Be(1);
-            _handler.Verify(x => x.HandleGslCalculatePaymentsMessage(message, true), Times.Once);
+            _handler.Verify(x => x.HandleMessage(message, true), Times.Once);
         }
 
         [Test]
@@ -90,8 +90,8 @@ namespace SFA.DAS.Payments.EarningEvents.EarningsBridge.Application.UnitTests
 
             // Assert
             result.Should().Be(2);
-            _handler.Verify(x => x.HandleGslCalculatePaymentsMessage(firstMessage, true), Times.Once);
-            _handler.Verify(x => x.HandleGslCalculatePaymentsMessage(secondMessage, true), Times.Once);
+            _handler.Verify(x => x.HandleMessage(firstMessage, true), Times.Once);
+            _handler.Verify(x => x.HandleMessage(secondMessage, true), Times.Once);
         }
 
         [Test]
@@ -109,14 +109,14 @@ namespace SFA.DAS.Payments.EarningEvents.EarningsBridge.Application.UnitTests
                 .ReturnsAsync(new List<GrowthAndSkillsEarningModel> { failingEarning, succeedingEarning });
             _mapper.Setup(x => x.MapToCalculateGrowthAndSkillsPayments(failingEarning)).Returns(failingMessage);
             _mapper.Setup(x => x.MapToCalculateGrowthAndSkillsPayments(succeedingEarning)).Returns(succeedingMessage);
-            _handler.Setup(x => x.HandleGslCalculatePaymentsMessage(failingMessage, true)).ThrowsAsync(new Exception("Handler failed"));
+            _handler.Setup(x => x.HandleMessage(failingMessage, true)).ThrowsAsync(new Exception("Handler failed"));
 
             // Act
             var result = await _sut.Process();
 
             // Assert
             result.Should().Be(1);
-            _handler.Verify(x => x.HandleGslCalculatePaymentsMessage(succeedingMessage, true), Times.Once);
+            _handler.Verify(x => x.HandleMessage(succeedingMessage, true), Times.Once);
             _logger.Verify(
                 l => l.Log(
                     LogLevel.Error,
