@@ -48,7 +48,7 @@ builder.Services.AddDbContext<IEarningsDataContext, EarningsDataContext>((sp, op
     options.UseSqlServer(config.PaymentsConnectionString);
 });
 
-builder.Services.AddScoped<IGrowthAndSkillsMapper, GrowthAndSkillsMapper>();
+//builder.Services.AddScoped<IGrowthAndSkillsMapper, GrowthAndSkillsMapper>();
 builder.Services.AddScoped<IGSLApprenticeshipsMapper, GSLApprenticeshipsMapper>();
 builder.Services.AddScoped<IGSLShortCoursesMapper, GSLShortCoursesMapper>();
 builder.Services.AddScoped<IGSLFunctionalSkillMapper, GSLFunctionalSkillMapper>();
@@ -97,8 +97,8 @@ builder.Services.AddScoped<IEarningEventBuilderFactory, EarningEventBuilderFacto
 builder.Services.AddScoped<IEarningsVersionValidator, EarningsVersionValidator>();
 
 builder.Services.AddScoped<IGSLEarningsService, GSLEarningsService>();
-builder.Services.AddScoped<IPendingEarningsReprocessor, PendingEarningsReprocessor>();
+//builder.Services.AddScoped<IPendingEarningsReprocessor, PendingEarningsReprocessor>();
 
-builder.Services.AddScoped<IGrowthAndSkillsMapper, GrowthAndSkillsMapper>();
+//builder.Services.AddScoped<IGrowthAndSkillsMapper, GrowthAndSkillsMapper>();
 
 builder.Build().Run();

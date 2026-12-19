@@ -2,6 +2,7 @@ using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.Azure.Functions.Worker;
 using Microsoft.Extensions.Logging;
+using SFA.DAS.Payments.EarningEvents.EarningsBridge.Application.Processors;
 using SFA.DAS.Payments.EarningEvents.EarningsBridge.Application.Services;
 
 namespace SFA.DAS.Payments.EarningEvents.EarningsBridge.Function
@@ -9,12 +10,12 @@ namespace SFA.DAS.Payments.EarningEvents.EarningsBridge.Function
     public class ReprocessPendingEarningsTrigger
     {
         private readonly ILogger<ReprocessPendingEarningsTrigger> _logger;
-        private readonly IPendingEarningsReprocessor _reprocessor;
+        private readonly IExistingEarningsProcessor _processor;
 
-        public ReprocessPendingEarningsTrigger(ILogger<ReprocessPendingEarningsTrigger> logger, IPendingEarningsReprocessor reprocessor)
+        public ReprocessPendingEarningsTrigger(ILogger<ReprocessPendingEarningsTrigger> logger, IExistingEarningsProcessor processor)
         {
             _logger = logger;
-            _reprocessor = reprocessor;
+            _processor = processor;
         }
 
         [Function("ReprocessPendingEarnings")]
@@ -24,8 +25,8 @@ namespace SFA.DAS.Payments.EarningEvents.EarningsBridge.Function
 
             try
             {
-                var processedCount = await _reprocessor.Process();
-                _logger.LogInformation("ReprocessPendingEarnings timer trigger function completed at: {completionTime}. Processed {processedCount} earnings.", DateTime.UtcNow, processedCount);
+                await _processor.Process();
+                _logger.LogInformation("ReprocessPendingEarnings timer trigger function completed at: {completionTime}", DateTime.UtcNow);
             }
             catch (Exception ex)
             {
@@ -37,12 +38,12 @@ namespace SFA.DAS.Payments.EarningEvents.EarningsBridge.Function
         public async Task<IActionResult> HttpTriggerReprocessPendingEarnings(
             [HttpTrigger(AuthorizationLevel.Function, "POST", Route = "ReprocessPendingEarnings")] HttpRequest req)
         {
-            _logger.LogInformation("ReprocessPendingEarnings HTTP trigger invoked");
-
+            _logger.LogDebug("ReprocessPendingEarnings HTTP trigger invoked");
             try
             {
-                var processedCount = await _reprocessor.Process();
-                return new OkObjectResult(new { ProcessedCount = processedCount });
+                await _processor.Process();
+                _logger.LogInformation("ReprocessPendingEarnings HTTP trigger completed");
+                return new OkResult();
             }
             catch (Exception ex)
             {

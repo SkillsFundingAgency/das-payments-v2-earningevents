@@ -120,7 +120,7 @@ public class ExistingEarningsProcessorTests
         mocker.GetMock<IEarningsRepository>()
             .Setup(x => x.GetUnProcessedEarningsForProvider(It.IsAny<long>(), It.Is<short>(ay => ay == 2627), It.Is<byte>(p => p == 13)))
             .ReturnsAsync(() => new List<ReceivedEarning> {
-                new ReceivedEarning { Id = 1, EarningsId = Guid.NewGuid(), UKPRN = 1111111111, LearnerUln = 123456, LearnerKey = Guid.NewGuid(), CourseType = Model.CourseType.Apprenticeship, CourseCode = "123", LearningType = Model.LearningType.Apprenticeship }
+                new ReceivedEarning { Id = 1, EarningsId = Guid.NewGuid(), UKPRN = 1111111111, LearnerUln = 123456, LearnerKey = Guid.NewGuid(), CourseType = Model.CourseType.Apprenticeship, CourseCode = "123", LearningType = Model.LearningType.Apprenticeship },
                 new ReceivedEarning { Id = 2, EarningsId = Guid.NewGuid(), UKPRN = 1111111111, LearnerUln = 123456, LearnerKey = Guid.NewGuid(), CourseType = Model.CourseType.Apprenticeship, CourseCode = "123", LearningType = Model.LearningType.Apprenticeship }
             });
 

@@ -7,15 +7,13 @@ namespace SFA.DAS.Payments.EarningEvents.EarningsBridge.Application.Services
     public class CollectionPeriodService : ICollectionPeriodService
     {
         private readonly ICollectionPeriodApiClient _collectionPeriodApiClient;
-        private readonly IGrowthAndSkillsMapper _mapper;
 
-        public CollectionPeriodService(ICollectionPeriodApiClient collectionPeriodApiClient, IGrowthAndSkillsMapper mapper)
+        public CollectionPeriodService(ICollectionPeriodApiClient collectionPeriodApiClient)
         {
             _collectionPeriodApiClient = collectionPeriodApiClient;
-            _mapper = mapper;
         }
 
-        public async Task<IEnumerable<CollectionPeriodModel>> GetOpenCollectionPeriods()
+        public async Task<List<CollectionPeriodModel>> GetOpenCollectionPeriods()
         {
             var collectionPeriods = new List<CollectionPeriodModel>();
             //TODO: when being used in production the results should be cached in memory using an expiring timeout as the result is not expected to change that often.
@@ -29,10 +27,10 @@ namespace SFA.DAS.Payments.EarningEvents.EarningsBridge.Application.Services
                     continue;
                 }
 
-                collectionPeriods.AddRange(_mapper.MapCollectionYearToCollectionPeriodModels(collectionYearWithPeriods));
+                collectionPeriods.AddRange(collectionYearWithPeriods.Periods.Select(period =>
+                    new CollectionPeriodModel { AcademicYear = collectionYear.Year, Period = period.Period, Status = CollectionPeriodStatus.Open, Id = period.Id }));
             }
-
             return collectionPeriods;
-        }
+        }        
     }
 }
