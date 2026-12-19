@@ -7,6 +7,7 @@ using SFA.DAS.Payments.EarningEvents.EarningsBridge.Application.Repositories;
 using SFA.DAS.Payments.EarningEvents.EarningsBridge.Application.Services;
 using SFA.DAS.Payments.EarningEvents.EarningsBridge.Application.Validators;
 using SFA.DAS.Payments.EarningEvents.Messages.External.Commands;
+using SFA.DAS.Payments.EarningEvents.Model;
 
 namespace SFA.DAS.Payments.EarningEvents.EarningsBridge.Application.Processors
 {
@@ -14,6 +15,7 @@ namespace SFA.DAS.Payments.EarningEvents.EarningsBridge.Application.Processors
     {
         Task ProcessEarnings(CalculateGrowthAndSkillsPayments earnings);
     }
+
 
     public class ReceivedEarningsProcessor: IReceivedEarningsProcessor
     {
@@ -49,11 +51,19 @@ namespace SFA.DAS.Payments.EarningEvents.EarningsBridge.Application.Processors
                 return;
 
             //store earnings
-            var receivedEarnings = mapper.Map(message);
-            await repository.SaveEarnings(receivedEarnings);
+            await StoreEarnings(message);
 
             //processEarnings
             await earningsProcessor.Process(message);
+        }
+
+        private async Task StoreEarnings(CalculateGrowthAndSkillsPayments message)
+        {
+
+            var receivedEarnings = await repository.GetReceivedEarning(message.UKPRN, message.Learner.ULN, 
+                message.Training.LearningKey, message.Training.CourseType.ToModelCourseType(), message.Training.CourseCode) ?? new ReceivedEarning(); 
+            mapper.Map(message, receivedEarnings);
+            await repository.SaveEarnings(receivedEarnings);
         }
 
         private void ValidateEarnings(CalculateGrowthAndSkillsPayments earnings)

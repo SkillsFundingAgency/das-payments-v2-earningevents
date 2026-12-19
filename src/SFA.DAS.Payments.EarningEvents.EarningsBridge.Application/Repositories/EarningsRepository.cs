@@ -29,6 +29,21 @@ namespace SFA.DAS.Payments.EarningEvents.EarningsBridge.Application.Repositories
             }
         }
 
+        public async Task<ReceivedEarning?> GetReceivedEarning(long ukprn, long uln, Guid learningKey, CourseType courseType, string courseCode)
+        {
+            try
+            {
+                var receivedEarnings = await _earningsDataContext.ReceivedEarnings
+                    .Where(x => x.UKPRN == ukprn && x.LearnerUln == uln && x.CourseCode == courseCode && x.LearningKey == learningKey)
+                    .FirstOrDefaultAsync();
+                return receivedEarnings;
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError($"Error while querying ReceivedEarnings data. Exception: {ex.Message}");
+                throw;
+            }
+        }
 
         public async Task<Guid> GetReceivedEarningId(long ukprn, long uln, CourseType courseType, string courseCode, Guid learningKey)
         {
@@ -36,18 +51,16 @@ namespace SFA.DAS.Payments.EarningEvents.EarningsBridge.Application.Repositories
             {
                 var receivedEarnings = await _earningsDataContext.ReceivedEarnings
                     .Where(x => x.UKPRN == ukprn && x.LearnerUln == uln && x.CourseCode == courseCode && x.LearningKey == learningKey)
-                    .ToListAsync();
-                if (receivedEarnings.Count > 1)
-                {
-                    _logger.LogWarning($"Multiple received earnings found for UKPRN: {ukprn}, ULN: {uln}, CourseCode: {courseCode}, Learning Key: {learningKey}. Returning the first one.");
-                }
-                return receivedEarnings.FirstOrDefault()?.EarningsId ?? Guid.Empty;
+                    .Select(x => x.EarningsId)
+                    .FirstOrDefaultAsync();
+
+                return receivedEarnings;
             }
             catch (Exception ex)
             {
                 _logger.LogError($"Error while querying ReceivedEarnings data. Exception: {ex.Message}");
                 throw;
-            }
+            }            
         }
 
         public async Task<List<GrowthAndSkillsEarningModel>> GetGrowthAndSkillsEarnings(long ukPrn, long uln, string courseCode)
@@ -81,16 +94,35 @@ namespace SFA.DAS.Payments.EarningEvents.EarningsBridge.Application.Repositories
             }
         }
 
-        public async Task SaveProcessedOn(Guid receivedEarningsId, short academicYear, byte collectionPeriod, Guid pv2EarningsId, DateTime processedOn)
+        public async Task<List<long>> GetUnProcessedProviders(short academicYear, byte collectionPeriod)
+        {
+            return await _earningsDataContext.ReceivedEarningProcessedCollectionPeriods
+                .Where(x => x.ReceivedEarning.EndAcademicYear >= academicYear &&
+                    !(x.AcademicYear == academicYear && x.CollectionPeriod == collectionPeriod))
+                .Select(x => x.ReceivedEarning.UKPRN)
+                .Distinct()
+                .ToListAsync();
+        }
+
+        public async Task<List<ReceivedEarning>> GetUnProcessedEarningsForProvider(long ukprn, short academicYear, byte collectionPeriod)
+        {
+            return await _earningsDataContext.ReceivedEarnings
+                .Where(x => x.UKPRN == ukprn && x.EndAcademicYear >= academicYear && 
+                    !x.ProcessedCollectionPeriods.Any(period => period.AcademicYear == academicYear && period.CollectionPeriod == collectionPeriod))                                
+                .ToListAsync();
+        }
+
+        public async Task SaveProcessedOn(Guid externalEarningsId, short academicYear, byte collectionPeriod, Guid pv2EarningsId, DateTime processedOn)
         {
             var internalEarningsId = await _earningsDataContext.ReceivedEarnings
-                .Where(x => x.EarningsId == receivedEarningsId)
+                .Where(x => x.EarningsId == externalEarningsId)
                 .Select(x => x.Id)
                 .FirstOrDefaultAsync();
 
             if (internalEarningsId == 0)
-                throw new InvalidOperationException($"Received earning not found: {receivedEarningsId}");
+                throw new InvalidOperationException($"Received earning not found: {externalEarningsId}");
 
+            //this shouldn't be needed  
             await _earningsDataContext.ExecuteSqlRawAsync($"delete from Payments2.ReceivedEarningProcessedCollectionPeriod where ReceivedEarningId = {internalEarningsId} and AcademicYear = {academicYear} and CollectionPeriod = {collectionPeriod}");
             
             _earningsDataContext.ReceivedEarningProcessedCollectionPeriods.Add(

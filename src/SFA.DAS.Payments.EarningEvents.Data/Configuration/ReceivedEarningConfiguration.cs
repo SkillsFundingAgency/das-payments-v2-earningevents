@@ -23,6 +23,7 @@ namespace SFA.DAS.Payments.EarningEvents.Data.Configuration
             builder.Property(x => x.CourseCode).HasColumnName("CourseCode").IsRequired();
             builder.Property(x => x.CourseReference).HasColumnName("CourseReference").IsRequired();
             builder.Property(x => x.StartDate).HasColumnName("StartDate").IsRequired();
+            builder.Property(x => x.EndAcademicYear).HasColumnName("EndAcademicYear").IsRequired();            
             builder.Property(x => x.Payload).HasColumnName("Payload").IsRequired();
             builder.HasMany(x => x.ProcessedCollectionPeriods)
                 .WithOne(x => x.ReceivedEarning)

@@ -15,6 +15,7 @@
         public string CourseCode { get; set; } = string.Empty;
         public string CourseReference { get; set; } = string.Empty;
         public DateTime StartDate { get; set; }
+        public short? EndAcademicYear { get; set; }
         public string Payload { get; set; } = string.Empty;
         public List<ReceivedEarningProcessedCollectionPeriod> ProcessedCollectionPeriods { get; set; } = new List<ReceivedEarningProcessedCollectionPeriod>();
     }

@@ -11,6 +11,7 @@ namespace SFA.DAS.Payments.EarningEvents.EarningsBridge.Application.Processors
     public interface IEarningsProcessor
     {
         Task Process(CalculateGrowthAndSkillsPayments message);
+        Task Process(CalculateGrowthAndSkillsPayments message, short academicYear, byte collectionPeriod);
     }
 
     public class EarningsProcessor: IEarningsProcessor
@@ -43,6 +44,11 @@ namespace SFA.DAS.Payments.EarningEvents.EarningsBridge.Application.Processors
             {
                 await Process(message, openPeriod);
             }
+        }
+
+        public async Task Process(CalculateGrowthAndSkillsPayments message, short academicYear, byte collectionPeriod)
+        {
+            await Process(message, new CollectionPeriodModel { AcademicYear = academicYear, Period = collectionPeriod });
         }
 
         private async Task Process(CalculateGrowthAndSkillsPayments message, CollectionPeriodModel openPeriod)

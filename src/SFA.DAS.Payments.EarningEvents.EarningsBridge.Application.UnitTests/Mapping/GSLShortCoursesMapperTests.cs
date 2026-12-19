@@ -19,7 +19,7 @@ using TrainingStatus = SFA.DAS.Payments.EarningEvents.Messages.External.Training
 using UUIDNext;
 using UUIDNext.Tools;
 
-namespace SFA.DAS.Payments.EarningEvents.EarningsBridge.Application.UnitTests
+namespace SFA.DAS.Payments.EarningEvents.EarningsBridge.Application.UnitTests.Mapping
 {
 
     [TestFixture]

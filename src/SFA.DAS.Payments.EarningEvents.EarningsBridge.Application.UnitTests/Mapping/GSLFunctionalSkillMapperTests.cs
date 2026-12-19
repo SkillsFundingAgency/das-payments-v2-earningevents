@@ -10,7 +10,7 @@ using EmployerType = SFA.DAS.Payments.EarningEvents.Messages.External.EmployerTy
 using LearningType = SFA.DAS.Payments.EarningEvents.Messages.External.LearningType;
 using TrainingStatus = SFA.DAS.Payments.EarningEvents.Messages.External.TrainingStatus;
 
-namespace SFA.DAS.Payments.EarningEvents.EarningsBridge.Application.UnitTests
+namespace SFA.DAS.Payments.EarningEvents.EarningsBridge.Application.UnitTests.Mapping
 {
     [TestFixture]
     public class GSLFunctionalSkillMapperTests

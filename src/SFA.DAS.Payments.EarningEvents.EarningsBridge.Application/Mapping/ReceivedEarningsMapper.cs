@@ -10,29 +10,34 @@ namespace SFA.DAS.Payments.EarningEvents.EarningsBridge.Application.Mapping
 {
     public interface IReceivedEarningsMapper
     {
-        ReceivedEarning Map(CalculateGrowthAndSkillsPayments calculateGrowthAndSkillsPayments);
+        void Map(CalculateGrowthAndSkillsPayments source, ReceivedEarning destination);
+        CalculateGrowthAndSkillsPayments Map(ReceivedEarning source);
     }
 
     public class ReceivedEarningsMapper : IReceivedEarningsMapper
     {
-        public ReceivedEarning Map(CalculateGrowthAndSkillsPayments calculateGrowthAndSkillsPayments)
+        public void Map(CalculateGrowthAndSkillsPayments source, ReceivedEarning destination)
         {
-            var receivedEarning = new ReceivedEarning
-            {
-                EarningsId = calculateGrowthAndSkillsPayments.EarningsId,
-                UKPRN = calculateGrowthAndSkillsPayments.UKPRN,
-                LearnerUln = calculateGrowthAndSkillsPayments.Learner.ULN,
-                LearnerReference = calculateGrowthAndSkillsPayments.Learner.Reference,
-                LearnerKey = calculateGrowthAndSkillsPayments.Learner.LearnerKey,
-                CourseType = calculateGrowthAndSkillsPayments.Training.CourseType.ToModelCourseType(),
-                LearningKey = calculateGrowthAndSkillsPayments.Training.LearningKey,
-                LearningType = calculateGrowthAndSkillsPayments.Training.LearningType.ToModelLearningType(),
-                CourseCode = calculateGrowthAndSkillsPayments.Training.CourseCode,
-                CourseReference = calculateGrowthAndSkillsPayments.Training.CourseReference,
-                StartDate = calculateGrowthAndSkillsPayments.Training.StartDate,
-                Payload = System.Text.Json.JsonSerializer.Serialize(calculateGrowthAndSkillsPayments)
-            };
-            return receivedEarning;
+            destination ??= new ReceivedEarning();
+
+            destination.EarningsId = source.EarningsId;
+            destination.UKPRN = source.UKPRN;
+            destination.LearnerUln = source.Learner.ULN;
+            destination.LearnerReference = source.Learner.Reference;
+            destination.LearnerKey = source.Learner.LearnerKey;
+            destination.CourseType = source.Training.CourseType.ToModelCourseType();
+            destination.LearningKey = source.Training.LearningKey;
+            destination.LearningType = source.Training.LearningType.ToModelLearningType();
+            destination.CourseCode = source.Training.CourseCode;
+            destination.CourseReference = source.Training.CourseReference;
+            destination.StartDate = source.Training.StartDate;
+            destination.EndAcademicYear = source.Earnings?.OrderByDescending(e => e.AcademicYear).FirstOrDefault()?.AcademicYear;
+            destination.Payload = System.Text.Json.JsonSerializer.Serialize(source);
+        }
+
+        public CalculateGrowthAndSkillsPayments Map(ReceivedEarning source)
+        {
+            return System.Text.Json.JsonSerializer.Deserialize<CalculateGrowthAndSkillsPayments>(source.Payload) ?? throw new InvalidOperationException($"Invalid payload for received earnings '{source.EarningsId}'");
         }
     }
 }

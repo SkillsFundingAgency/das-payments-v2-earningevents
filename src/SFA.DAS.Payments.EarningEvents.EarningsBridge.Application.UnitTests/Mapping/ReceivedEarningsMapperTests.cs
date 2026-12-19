@@ -8,7 +8,7 @@ using System.Threading.Tasks;
 using FluentAssertions;
 using NUnit.Framework;
 using SFA.DAS.Payments.EarningEvents.Messages.External;
-using System.Security.Cryptography;
+using SFA.DAS.Payments.EarningEvents.Model;
 
 namespace SFA.DAS.Payments.EarningEvents.EarningsBridge.Application.UnitTests.Mapping
 {
@@ -16,6 +16,7 @@ namespace SFA.DAS.Payments.EarningEvents.EarningsBridge.Application.UnitTests.Ma
     public class ReceivedEarningsMapperTests
     {
         CalculateGrowthAndSkillsPayments source;
+        ReceivedEarning destination;
 
         [SetUp]
         public void SetUp()
@@ -35,10 +36,12 @@ namespace SFA.DAS.Payments.EarningEvents.EarningsBridge.Application.UnitTests.Ma
                     StartDate = DateTime.Now,
                     CourseReference = "CourseReference",
                     CourseCode = "code-123",
-                    CourseType = CourseType.Apprenticeship,
-                    LearningType = LearningType.Apprenticeship,
-                }
+                    CourseType = Messages.External.CourseType.Apprenticeship,
+                    LearningType = Messages.External.LearningType.Apprenticeship,
+                },
+                Earnings = new List<Earnings>()
             };
+            destination = new ReceivedEarning();
         }
 
         [Test]
@@ -48,9 +51,9 @@ namespace SFA.DAS.Payments.EarningEvents.EarningsBridge.Application.UnitTests.Ma
             
             var mapper = new ReceivedEarningsMapper();
             // Act
-            var result = mapper.Map(source);
+            mapper.Map(source, destination);
             // Assert
-            result.EarningsId.Should().Be(source.EarningsId);
+            destination.EarningsId.Should().Be(source.EarningsId);
         }
 
         [Test]
@@ -58,9 +61,9 @@ namespace SFA.DAS.Payments.EarningEvents.EarningsBridge.Application.UnitTests.Ma
         {
             var mapper = new ReceivedEarningsMapper();
             // Act
-            var result = mapper.Map(source);
+            mapper.Map(source, destination);
             // Assert
-            result.UKPRN.Should().Be(source.UKPRN);
+            destination.UKPRN.Should().Be(source.UKPRN);
         }
 
         [Test]
@@ -69,9 +72,9 @@ namespace SFA.DAS.Payments.EarningEvents.EarningsBridge.Application.UnitTests.Ma
             // Arrange
             var mapper = new ReceivedEarningsMapper();
             // Act
-            var result = mapper.Map(source);
+            mapper.Map(source, destination);
             // Assert
-            result.LearnerUln.Should().Be(source.Learner.ULN);
+            destination.LearnerUln.Should().Be(source.Learner.ULN);
         }
 
         [Test]
@@ -80,9 +83,9 @@ namespace SFA.DAS.Payments.EarningEvents.EarningsBridge.Application.UnitTests.Ma
             // Arrange
             var mapper = new ReceivedEarningsMapper();
             // Act
-            var result = mapper.Map(source);
+            mapper.Map(source, destination);
             // Assert
-            result.LearnerReference.Should().Be(source.Learner.Reference);
+            destination.LearnerReference.Should().Be(source.Learner.Reference);
         }
 
         [Test]
@@ -90,23 +93,23 @@ namespace SFA.DAS.Payments.EarningEvents.EarningsBridge.Application.UnitTests.Ma
         {
             var mapper = new ReceivedEarningsMapper();
             // Act
-            var result = mapper.Map(source);
+            mapper.Map(source, destination);
             // Assert
-            result.LearnerKey.Should().Be(source.Learner.LearnerKey);
+            destination.LearnerKey.Should().Be(source.Learner.LearnerKey);
         }
 
         [TestCase(Messages.External.CourseType.Apprenticeship)]
         [TestCase(Messages.External.CourseType.FunctionalSkill)]
         [TestCase(Messages.External.CourseType.ShortCourse)]
-        public void Maps_CourseType(CourseType courseType)
+        public void Maps_CourseType(Messages.External.CourseType courseType)
         {
             // Arrange
             source.Training.CourseType = courseType;
             var mapper = new ReceivedEarningsMapper();
             // Act
-            var result = mapper.Map(source);
+            mapper.Map(source, destination);
             // Assert
-            result.CourseType.Should().Be(source.Training.CourseType.ToModelCourseType());
+            destination.CourseType.Should().Be(source.Training.CourseType.ToModelCourseType());
         }
 
         [Test]
@@ -116,24 +119,24 @@ namespace SFA.DAS.Payments.EarningEvents.EarningsBridge.Application.UnitTests.Ma
 
             var mapper = new ReceivedEarningsMapper();
             // Act
-            var result = mapper.Map(source);
+            mapper.Map(source, destination);
             // Assert
-            result.LearningKey.Should().Be(source.Training.LearningKey);
+            destination.LearningKey.Should().Be(source.Training.LearningKey);
         }
 
         [TestCase(Messages.External.LearningType.Apprenticeship)]
         [TestCase(Messages.External.LearningType.FoundationApprenticeship)]
         [TestCase(Messages.External.LearningType.MathsAndEnglish)]
         [TestCase(Messages.External.LearningType.ApprenticeshipUnit)]
-        public void maps_LearningType(LearningType learningType)
+        public void maps_LearningType(Messages.External.LearningType learningType)
         {
             // Arrange
             source.Training.LearningType = learningType;
             var mapper = new ReceivedEarningsMapper();
             // Act
-            var result = mapper.Map(source);
+            mapper.Map(source, destination);
             // Assert
-            result.LearningType.Should().Be(source.Training.LearningType.ToModelLearningType());
+            destination.LearningType.Should().Be(source.Training.LearningType.ToModelLearningType());
         }
 
         [Test]
@@ -142,9 +145,9 @@ namespace SFA.DAS.Payments.EarningEvents.EarningsBridge.Application.UnitTests.Ma
 
             var mapper = new ReceivedEarningsMapper();
             // Act
-            var result = mapper.Map(source);
+            mapper.Map(source, destination);
             // Assert
-            result.CourseCode.Should().Be(source.Training.CourseCode);
+            destination.CourseCode.Should().Be(source.Training.CourseCode);
         }
 
         [Test]
@@ -153,9 +156,9 @@ namespace SFA.DAS.Payments.EarningEvents.EarningsBridge.Application.UnitTests.Ma
 
             var mapper = new ReceivedEarningsMapper();
             // Act
-            var result = mapper.Map(source);
+            mapper.Map(source, destination);
             // Assert
-            result.CourseReference.Should().Be(source.Training.CourseReference);
+            destination.CourseReference.Should().Be(source.Training.CourseReference);
         }
 
         [Test]
@@ -165,13 +168,66 @@ namespace SFA.DAS.Payments.EarningEvents.EarningsBridge.Application.UnitTests.Ma
 
             var mapper = new ReceivedEarningsMapper();
             // Act
-            var result = mapper.Map(source);
+            mapper.Map(source, destination);
             // Assert
-            result.StartDate.Should().Be(source.Training.StartDate);
+            destination.StartDate.Should().Be(source.Training.StartDate);
         }
 
         [Test]
-        public void Map_ShouldMapAllProperties()
+        public void Maps_End_AcademicYear()
+        {
+            // Arrange
+            source.Earnings = new List<Earnings> 
+            { 
+                new Earnings
+                {
+                    AcademicYear = 2627,
+                    PricePeriods = new List<PricePeriod>()
+                },
+                new Earnings
+                {
+                    AcademicYear = 2526,
+                    PricePeriods = new List<PricePeriod>()
+                },
+                new Earnings
+                {
+                    AcademicYear = 2425,
+                    PricePeriods = new List<PricePeriod>()
+                },
+            };
+            var mapper = new ReceivedEarningsMapper();
+            // Act
+            mapper.Map(source, destination);
+            // Assert
+            destination.EndAcademicYear.Should().Be(2627);
+        }
+
+        [Test]
+        public void Maps_Empty_Earnings_To_Null_End_AcademicYear()
+        {
+            // Arrange
+            source.Earnings = new List<Earnings>();
+            var mapper = new ReceivedEarningsMapper();
+            // Act
+            mapper.Map(source, destination);
+            // Assert
+            destination.EndAcademicYear.Should().BeNull();
+        }
+
+        [Test]
+        public void Maps_Null_End_AcademicYear()
+        {
+            // Arrange
+            source.Earnings = null;
+            var mapper = new ReceivedEarningsMapper();
+            // Act
+            mapper.Map(source, destination);
+            // Assert
+            destination.EndAcademicYear.Should().BeNull();
+        }
+
+        [Test]
+        public void Map_Should_Map_Payload()
         {
             // Arrange
              source = new CalculateGrowthAndSkillsPayments
@@ -186,9 +242,9 @@ namespace SFA.DAS.Payments.EarningEvents.EarningsBridge.Application.UnitTests.Ma
                 },
                 Training = new Training
                 {
-                    CourseType = CourseType.Apprenticeship,
+                    CourseType = Messages.External.CourseType.Apprenticeship,
                     LearningKey = Guid.NewGuid(),
-                    LearningType = LearningType.FoundationApprenticeship,
+                    LearningType = Messages.External.LearningType.FoundationApprenticeship,
                     CourseCode = "123456",
                     CourseReference = "CourseReference",
                     StartDate = DateTime.UtcNow
@@ -198,9 +254,53 @@ namespace SFA.DAS.Payments.EarningEvents.EarningsBridge.Application.UnitTests.Ma
 
             var mapper = new ReceivedEarningsMapper();
             // Act
-            var result = mapper.Map(source);
+            mapper.Map(source, destination);
             // Assert
-            result.Payload.Should().Be(json);
+            destination.Payload.Should().Be(json);
+        }
+
+        [Test]
+        public void Maps_CalculateGrowthAndSkillsPayments() 
+        {
+            // Arrange
+            source = new CalculateGrowthAndSkillsPayments
+            {
+                EarningsId = Guid.NewGuid(),
+                UKPRN = 12345678,
+                Learner = new Learner
+                {
+                    ULN = 1234567890,
+                    Reference = "LearnerRef",
+                    LearnerKey = Guid.NewGuid()
+                },
+                Training = new Training
+                {
+                    CourseType = Messages.External.CourseType.Apprenticeship,
+                    LearningKey = Guid.NewGuid(),
+                    LearningType = Messages.External.LearningType.FoundationApprenticeship,
+                    CourseCode = "123456",
+                    CourseReference = "CourseReference",
+                    StartDate = DateTime.UtcNow
+                }
+            };
+            var json = System.Text.Json.JsonSerializer.Serialize(source);
+            var earnings = new ReceivedEarning { EarningsId = source.EarningsId, Payload = json };
+            var mapper = new ReceivedEarningsMapper();
+            // Act
+            var message = mapper.Map(earnings);
+            // Assert
+            message.Should().NotBeNull();
+            message.EarningsId.Should().Be(source.EarningsId);
+            message.UKPRN.Should().Be(source.UKPRN);
+            message.Training.LearningType.Should().Be(source.Training.LearningType);
+            message.Training.LearningKey.Should().Be(source.Training.LearningKey);
+            message.Training.StartDate.Should().Be(source.Training.StartDate);
+            message.Training.TrainingStatus.Should().Be(source.Training.TrainingStatus);
+            message.Training.CourseCode.Should().Be(source.Training.CourseCode);
+            message.Training.CourseType.Should().Be(source.Training.CourseType);    
+            message.Training.CourseReference.Should().Be(source.Training.CourseReference);
+            message.Learner.ULN.Should().Be(source.Learner.ULN);
+            message.Learner.LearnerKey.Should().Be(source.Learner.LearnerKey);
         }
     }
 }
