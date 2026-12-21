@@ -1,13 +1,15 @@
 ﻿<Project Sdk="Microsoft.NET.Sdk">
 
-  <PropertyGroup>
-	  <TargetFrameworks>.net6.0;net8.0</TargetFrameworks>
-	  <SelfContained>True</SelfContained>
-  </PropertyGroup>
+	<PropertyGroup>
+		<TargetFrameworks>net8.0</TargetFrameworks>
+		<SelfContained>True</SelfContained>
+		<ImplicitUsings>enable</ImplicitUsings>
+		<Nullable>enable</Nullable>
+	</PropertyGroup>
 
-  <ItemGroup>
-    <PackageReference Include="ESFA.DC.ILR.2425.FundingService.FM36.FundingOutput.Model" Version="0.1.17" />
-  </ItemGroup>
+	<ItemGroup>
+		<PackageReference Include="ESFA.DC.ILR.2425.FundingService.FM36.FundingOutput.Model" Version="0.1.17" />
+	</ItemGroup>
 
 	<ItemGroup>
 		<PackageReference Include="SFA.DAS.Payments.Messages.Common" Version="2.6.0-prerelease-9" />

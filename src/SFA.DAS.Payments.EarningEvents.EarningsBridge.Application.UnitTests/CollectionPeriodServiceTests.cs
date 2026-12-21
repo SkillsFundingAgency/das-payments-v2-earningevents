@@ -4,6 +4,7 @@ using System.Linq;
 using System.Threading.Tasks;
 using FluentAssertions;
 using Moq;
+using Moq.AutoMock;
 using NUnit.Framework;
 using SFA.DAS.Payments.EarningEvents.EarningsBridge.Application.Mapping;
 using SFA.DAS.Payments.EarningEvents.EarningsBridge.Application.Services;
@@ -17,13 +18,13 @@ namespace SFA.DAS.Payments.EarningEvents.EarningsBridge.Application.UnitTests
     public class CollectionPeriodServiceTests
     {
         private Mock<ICollectionPeriodApiClient> _collectionPeriodApiClient;
-        private GrowthAndSkillsMapper _mapper;
+        private AutoMocker _mocker;
 
         [SetUp]
         public void Setup()
         {
-            _collectionPeriodApiClient = new Mock<ICollectionPeriodApiClient>();
-            _mapper = new GrowthAndSkillsMapper();
+            _mocker = new AutoMocker();
+            _collectionPeriodApiClient = _mocker.GetMock<ICollectionPeriodApiClient>();
         }
 
 
@@ -62,7 +63,7 @@ namespace SFA.DAS.Payments.EarningEvents.EarningsBridge.Application.UnitTests
             _collectionPeriodApiClient.Setup(x => x.GetOpenCollectionPeriods("2526"))
                 .ReturnsAsync(collectionYearWithPeriods);
 
-            var collectionPeriodService = new CollectionPeriodService(_collectionPeriodApiClient.Object, _mapper);
+            var collectionPeriodService = _mocker.CreateInstance<CollectionPeriodService>();
 
             //Act
             var result = (await collectionPeriodService.GetOpenCollectionPeriods()).ToList();
@@ -136,7 +137,7 @@ namespace SFA.DAS.Payments.EarningEvents.EarningsBridge.Application.UnitTests
             _collectionPeriodApiClient.Setup(x => x.GetOpenCollectionPeriods("2526"))
                 .ReturnsAsync(collectionYear2526);
 
-            var collectionPeriodService = new CollectionPeriodService(_collectionPeriodApiClient.Object, _mapper);
+            var collectionPeriodService = _mocker.CreateInstance<CollectionPeriodService>();
 
             //Act
             var result = (await collectionPeriodService.GetOpenCollectionPeriods()).ToList();
@@ -205,7 +206,7 @@ namespace SFA.DAS.Payments.EarningEvents.EarningsBridge.Application.UnitTests
             _collectionPeriodApiClient.Setup(x => x.GetOpenCollectionPeriods("2526"))
                 .ReturnsAsync((CollectionYear)null);
 
-            var collectionPeriodService = new CollectionPeriodService(_collectionPeriodApiClient.Object, _mapper);
+            var collectionPeriodService = _mocker.CreateInstance<CollectionPeriodService>();
 
             IEnumerable<CollectionPeriodModel> result = null;
             Func<Task> act = async () => result = await collectionPeriodService.GetOpenCollectionPeriods();
