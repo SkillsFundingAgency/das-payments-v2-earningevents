@@ -48,12 +48,33 @@ builder.Services.AddDbContext<IEarningsDataContext, EarningsDataContext>((sp, op
     options.UseSqlServer(config.PaymentsConnectionString);
 });
 
-//builder.Services.AddScoped<IGrowthAndSkillsMapper, GrowthAndSkillsMapper>();
+//builders
+builder.Services.AddScoped<IEarningEventBuilderFactory, EarningEventBuilderFactory>();
+builder.Services.AddScoped<ApprenticeshipEarningEventBuilder>();
+builder.Services.AddScoped<ShortCourseEarningEventBuilder>();
+builder.Services.AddScoped<FunctionalSkillEarningEventBuilder>();
+
+//mappers
 builder.Services.AddScoped<IGSLApprenticeshipsMapper, GSLApprenticeshipsMapper>();
 builder.Services.AddScoped<IGSLShortCoursesMapper, GSLShortCoursesMapper>();
 builder.Services.AddScoped<IGSLFunctionalSkillMapper, GSLFunctionalSkillMapper>();
-builder.Services.AddScoped<ICalculateGrowthAndSkillsPaymentsHandler, CalculateGrowthAndSkillsPaymentsHandler>();
+builder.Services.AddScoped<IReceivedEarningsMapper, ReceivedEarningsMapper>();
+
+//validators
+builder.Services.AddScoped<IEarningsVersionValidator, EarningsVersionValidator>();
 builder.Services.AddScoped<ICalculateGSLPaymentsValidator, CalculateGSLPaymentsValidator>();
+
+//processors
+builder.Services.AddScoped<IEarningsProcessor, EarningsProcessor>();
+builder.Services.AddScoped<IReceivedEarningsProcessor, ReceivedEarningsProcessor>();
+builder.Services.AddScoped<IExistingEarningsProcessor, ExistingEarningsProcessor>();
+
+
+
+
+
+builder.Services.AddScoped<ICalculateGrowthAndSkillsPaymentsHandler, CalculateGrowthAndSkillsPaymentsHandler>();
+
 builder.Services.AddScoped<IEarningsRepository, EarningsRepository>();
 //builder.Services.AddScoped<GSLApprenticeshipPaymentsProcessor>();
 //builder.Services.AddScoped<GSLShortCoursePaymentsProcessor>();
@@ -90,13 +111,12 @@ builder.Services.AddScoped<IPaymentsServiceBusPublisher, PaymentsServiceBusPubli
 builder.Services.AddScoped<ICollectionPeriodService, CollectionPeriodService>();
 builder.Services.AddHostedService<ServiceBusQueueManager>();
 
-builder.Services.AddScoped<IReceivedEarningsProcessor, ReceivedEarningsProcessor>();
-builder.Services.AddScoped<IEarningsProcessor, EarningsProcessor>();
 
-builder.Services.AddScoped<IEarningEventBuilderFactory, EarningEventBuilderFactory>();
+
+
 builder.Services.AddScoped<IEarningsVersionValidator, EarningsVersionValidator>();
 
-builder.Services.AddScoped<IGSLEarningsService, GSLEarningsService>();
+//builder.Services.AddScoped<IGSLEarningsService, GSLEarningsService>();
 //builder.Services.AddScoped<IPendingEarningsReprocessor, PendingEarningsReprocessor>();
 
 //builder.Services.AddScoped<IGrowthAndSkillsMapper, GrowthAndSkillsMapper>();

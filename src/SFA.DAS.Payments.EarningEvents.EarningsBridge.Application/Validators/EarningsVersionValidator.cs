@@ -44,8 +44,12 @@ public class EarningsVersionValidator : IEarningsVersionValidator
             logger.LogDebug($"New earnings ID {newEarningId} is the same as existing earnings ID {existingEarningId}.");
             return false;
         }
-        UUIDNext.Tools.UuidDecoder.TryDecodeTimestamp(newEarningId, out var newEarningTime);
-        UUIDNext.Tools.UuidDecoder.TryDecodeTimestamp(existingEarningId, out var existingEarningTime);  
+        if (!UUIDNext.Tools.UuidDecoder.TryDecodeTimestamp(newEarningId, out var newEarningTime))
+            throw new InvalidDataException($"Failed to decode timestamp from new earnings ID: {newEarningId}");
+
+        if (!UUIDNext.Tools.UuidDecoder.TryDecodeTimestamp(existingEarningId, out var existingEarningTime))
+            throw new InvalidDataException($"Failed to decode timestamp from existing earnings ID: {existingEarningId}");
+
         if (newEarningTime < existingEarningTime)
         {
             logger.LogWarning($"New earnings Id {newEarningId} (Time: {newEarningTime}) is older than existing earnings id: {existingEarningId} (Time: {newEarningTime}).");
