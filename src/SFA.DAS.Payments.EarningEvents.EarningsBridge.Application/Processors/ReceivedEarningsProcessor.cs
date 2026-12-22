@@ -59,7 +59,6 @@ namespace SFA.DAS.Payments.EarningEvents.EarningsBridge.Application.Processors
 
         private async Task StoreEarnings(CalculateGrowthAndSkillsPayments message)
         {
-
             var receivedEarnings = await repository.GetReceivedEarning(message.UKPRN, message.Learner.ULN, 
                 message.Training.LearningKey, message.Training.CourseType.ToModelCourseType(), message.Training.CourseCode) ?? new ReceivedEarning(); 
             mapper.Map(message, receivedEarnings);

@@ -22,7 +22,7 @@ namespace SFA.DAS.Payments.EarningEvents.EarningsBridge.Application.Mapping
 
             destination.EarningsId = source.EarningsId;
             destination.UKPRN = source.UKPRN;
-            destination.LearnerUln = source.Learner.ULN;
+            destination.Uln = source.Learner.ULN;
             destination.LearnerReference = source.Learner.Reference;
             destination.LearnerKey = source.Learner.LearnerKey;
             destination.CourseType = source.Training.CourseType.ToModelCourseType();

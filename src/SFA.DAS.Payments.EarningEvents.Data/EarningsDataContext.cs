@@ -9,7 +9,7 @@ namespace SFA.DAS.Payments.EarningEvents.Data
     {
         private readonly string connectionString;
         public DbSet<ReceivedEarning> ReceivedEarnings{ get; set; }
-        public DbSet<ReceivedEarningProcessedCollectionPeriod> ReceivedEarningProcessedCollectionPeriods { get; set; }
+        public DbSet<ReceivedEarningCollectionPeriod> ReceivedEarningProcessedCollectionPeriods { get; set; }
 
         public DbSet<GrowthAndSkillsEarningModel> GrowthAndSkillsEarnings { get; set; }
         public DbSet<GrowthAndSkillsEarningPricePeriodModel> GrowthAndSkillsEarningPricePeriods { get; set; }
@@ -40,7 +40,7 @@ namespace SFA.DAS.Payments.EarningEvents.Data
             modelBuilder.ApplyConfiguration(new GrowthAndSkillsEarningModelConfiguration());
             modelBuilder.ApplyConfiguration(new GrowthAndSkillsEarningPricePeriodModelConfiguration());
             modelBuilder.ApplyConfiguration(new ReceivedEarningConfiguration());
-            modelBuilder.ApplyConfiguration(new ReceivedEarningProcessedCollectionPeriodConfiguration());
+            modelBuilder.ApplyConfiguration(new ReceivedEarningCollectionPeriodConfiguration());
         }
 
         public async Task<int> ExecuteSqlRawAsync(string rawSql, CancellationToken cancellationToken = default)

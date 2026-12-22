@@ -6,7 +6,7 @@
         public Guid EarningsId { get; set; }
         public DateTime EarningsDateTime { get; set; }
         public long UKPRN { get; set; }
-        public long LearnerUln { get; set; }
+        public long Uln { get; set; }
         public string LearnerReference { get; set; } = string.Empty;
         public Guid LearnerKey { get; set; }
         public CourseType CourseType { get; set; }
@@ -17,6 +17,6 @@
         public DateTime StartDate { get; set; }
         public short? EndAcademicYear { get; set; }
         public string Payload { get; set; } = string.Empty;
-        public List<ReceivedEarningProcessedCollectionPeriod> ProcessedCollectionPeriods { get; set; } = new List<ReceivedEarningProcessedCollectionPeriod>();
+        public List<ReceivedEarningCollectionPeriod> ProcessedCollectionPeriods { get; set; } = new List<ReceivedEarningCollectionPeriod>();
     }
 }

@@ -7,7 +7,7 @@ namespace SFA.DAS.Payments.EarningEvents.Data
     public interface IEarningsDataContext
     {
         DbSet<ReceivedEarning> ReceivedEarnings { get; set; }
-        DbSet<ReceivedEarningProcessedCollectionPeriod> ReceivedEarningProcessedCollectionPeriods { get; set; }
+        DbSet<ReceivedEarningCollectionPeriod> ReceivedEarningProcessedCollectionPeriods { get; set; }
 
         DbSet<GrowthAndSkillsEarningModel> GrowthAndSkillsEarnings { get; set; }
         DbSet<GrowthAndSkillsEarningPricePeriodModel> GrowthAndSkillsEarningPricePeriods { get; set; }

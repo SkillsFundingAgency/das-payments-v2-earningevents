@@ -16,5 +16,5 @@ public interface IEarningsRepository
     Task<List<ReceivedEarning>> GetUnProcessedEarningsForProvider(long ukprn, short academicYear, byte collectionPeriod);
     //Task MarkEarningProcessed(Guid earningsId, short academicYear, byte collectionPeriod, DateTime processedOn);
     //Task MarkPricePeriodsProcessed(Guid earningsId, short academicYear, DateTime processedOn);
-    Task SaveProcessedOn(Guid receivedEarningsId, short academicYear, byte collectionPeriod, Guid pv2EarningsId, DateTime processedOn);
+    Task RecordReceivedEarningCollectionPeriod(Guid receivedEarningsId, short academicYear, byte collectionPeriod, Guid pv2EarningsId);
 }

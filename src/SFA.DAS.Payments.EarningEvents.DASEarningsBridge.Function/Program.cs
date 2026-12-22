@@ -70,20 +70,9 @@ builder.Services.AddScoped<IReceivedEarningsProcessor, ReceivedEarningsProcessor
 builder.Services.AddScoped<IExistingEarningsProcessor, ExistingEarningsProcessor>();
 
 
-
-
-
 builder.Services.AddScoped<ICalculateGrowthAndSkillsPaymentsHandler, CalculateGrowthAndSkillsPaymentsHandler>();
 
 builder.Services.AddScoped<IEarningsRepository, EarningsRepository>();
-//builder.Services.AddScoped<GSLApprenticeshipPaymentsProcessor>();
-//builder.Services.AddScoped<GSLShortCoursePaymentsProcessor>();
-//builder.Services.AddScoped<GSLFunctionalSkillProcessor>();
-//builder.Services.AddScoped<UnsupportedLearningTypeProcessor>();
-//builder.Services.AddScoped<IGSLProcessor,GSLApprenticeshipPaymentsProcessor>();
-//builder.Services.AddScoped<IGSLProcessor, GSLShortCoursePaymentsProcessor>();
-//builder.Services.AddScoped<IGSLProcessor, GSLFunctionalSkillProcessor>();
-//builder.Services.AddScoped<IGSLProcessorFactory, GSLProcessorFactory>();
 
 
 builder.Services.AddHttpClient<ICollectionPeriodApiClient, CollectionPeriodApiClient>((sp, client) =>
@@ -116,9 +105,5 @@ builder.Services.AddHostedService<ServiceBusQueueManager>();
 
 builder.Services.AddScoped<IEarningsVersionValidator, EarningsVersionValidator>();
 
-//builder.Services.AddScoped<IGSLEarningsService, GSLEarningsService>();
-//builder.Services.AddScoped<IPendingEarningsReprocessor, PendingEarningsReprocessor>();
-
-//builder.Services.AddScoped<IGrowthAndSkillsMapper, GrowthAndSkillsMapper>();
 
 builder.Build().Run();

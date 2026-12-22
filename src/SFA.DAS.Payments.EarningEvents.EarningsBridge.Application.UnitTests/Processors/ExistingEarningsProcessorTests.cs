@@ -37,7 +37,7 @@ public class ExistingEarningsProcessorTests
         mocker.GetMock<IEarningsRepository>()
             .Setup(x => x.GetUnProcessedEarningsForProvider(It.IsAny<long>(), It.IsAny<short>(), It.IsAny<byte>()))
             .ReturnsAsync(() => new List<ReceivedEarning> { 
-                new ReceivedEarning { Id = 1, EarningsId = earningsId, UKPRN = 1111111111, LearnerUln = 123456, LearnerKey = learnerKey, CourseType = Model.CourseType.Apprenticeship, CourseCode = "123", LearningType = Model.LearningType.Apprenticeship } 
+                new ReceivedEarning { Id = 1, EarningsId = earningsId, UKPRN = 1111111111, Uln = 123456, LearnerKey = learnerKey, CourseType = Model.CourseType.Apprenticeship, CourseCode = "123", LearningType = Model.LearningType.Apprenticeship } 
             });
 
         mocker.GetMock<IReceivedEarningsMapper>()
@@ -120,17 +120,17 @@ public class ExistingEarningsProcessorTests
         mocker.GetMock<IEarningsRepository>()
             .Setup(x => x.GetUnProcessedEarningsForProvider(It.IsAny<long>(), It.Is<short>(ay => ay == 2627), It.Is<byte>(p => p == 13)))
             .ReturnsAsync(() => new List<ReceivedEarning> {
-                new ReceivedEarning { Id = 1, EarningsId = Guid.NewGuid(), UKPRN = 1111111111, LearnerUln = 123456, LearnerKey = Guid.NewGuid(), CourseType = Model.CourseType.Apprenticeship, CourseCode = "123", LearningType = Model.LearningType.Apprenticeship },
-                new ReceivedEarning { Id = 2, EarningsId = Guid.NewGuid(), UKPRN = 1111111111, LearnerUln = 123456, LearnerKey = Guid.NewGuid(), CourseType = Model.CourseType.Apprenticeship, CourseCode = "123", LearningType = Model.LearningType.Apprenticeship }
+                new ReceivedEarning { Id = 1, EarningsId = Guid.NewGuid(), UKPRN = 1111111111, Uln = 123456, LearnerKey = Guid.NewGuid(), CourseType = Model.CourseType.Apprenticeship, CourseCode = "123", LearningType = Model.LearningType.Apprenticeship },
+                new ReceivedEarning { Id = 2, EarningsId = Guid.NewGuid(), UKPRN = 1111111111, Uln = 123456, LearnerKey = Guid.NewGuid(), CourseType = Model.CourseType.Apprenticeship, CourseCode = "123", LearningType = Model.LearningType.Apprenticeship }
             });
 
         mocker.GetMock<IEarningsRepository>()
             .Setup(x => x.GetUnProcessedEarningsForProvider(It.IsAny<long>(), It.Is<short>(ay => ay == 2728), It.Is<byte>(p => p == 1)))
             .ReturnsAsync(() => new List<ReceivedEarning> {
-                new ReceivedEarning { Id = 3, EarningsId = Guid.NewGuid(), UKPRN = 1111111111, LearnerUln = 123456, LearnerKey = Guid.NewGuid(), CourseType = Model.CourseType.Apprenticeship, CourseCode = "123", LearningType = Model.LearningType.Apprenticeship },
-                new ReceivedEarning { Id = 4, EarningsId = Guid.NewGuid(), UKPRN = 1111111111, LearnerUln = 123456, LearnerKey = Guid.NewGuid(), CourseType = Model.CourseType.Apprenticeship, CourseCode = "123", LearningType = Model.LearningType.Apprenticeship },
-                new ReceivedEarning { Id = 5, EarningsId = Guid.NewGuid(), UKPRN = 1111111111, LearnerUln = 123456, LearnerKey = Guid.NewGuid(), CourseType = Model.CourseType.Apprenticeship, CourseCode = "123", LearningType = Model.LearningType.Apprenticeship },
-                new ReceivedEarning { Id = 6, EarningsId = Guid.NewGuid(), UKPRN = 1111111111, LearnerUln = 123456, LearnerKey = Guid.NewGuid(), CourseType = Model.CourseType.Apprenticeship, CourseCode = "123", LearningType = Model.LearningType.Apprenticeship }
+                new ReceivedEarning { Id = 3, EarningsId = Guid.NewGuid(), UKPRN = 1111111111, Uln = 123456, LearnerKey = Guid.NewGuid(), CourseType = Model.CourseType.Apprenticeship, CourseCode = "123", LearningType = Model.LearningType.Apprenticeship },
+                new ReceivedEarning { Id = 4, EarningsId = Guid.NewGuid(), UKPRN = 1111111111, Uln = 123456, LearnerKey = Guid.NewGuid(), CourseType = Model.CourseType.Apprenticeship, CourseCode = "123", LearningType = Model.LearningType.Apprenticeship },
+                new ReceivedEarning { Id = 5, EarningsId = Guid.NewGuid(), UKPRN = 1111111111, Uln = 123456, LearnerKey = Guid.NewGuid(), CourseType = Model.CourseType.Apprenticeship, CourseCode = "123", LearningType = Model.LearningType.Apprenticeship },
+                new ReceivedEarning { Id = 6, EarningsId = Guid.NewGuid(), UKPRN = 1111111111, Uln = 123456, LearnerKey = Guid.NewGuid(), CourseType = Model.CourseType.Apprenticeship, CourseCode = "123", LearningType = Model.LearningType.Apprenticeship }
             });
 
         var processor = mocker.CreateInstance<ExistingEarningsProcessor>();

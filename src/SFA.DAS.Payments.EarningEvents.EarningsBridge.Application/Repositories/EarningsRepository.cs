@@ -34,13 +34,13 @@ namespace SFA.DAS.Payments.EarningEvents.EarningsBridge.Application.Repositories
             try
             {
                 var receivedEarnings = await _earningsDataContext.ReceivedEarnings
-                    .Where(x => x.UKPRN == ukprn && x.LearnerUln == uln && x.CourseCode == courseCode && x.LearningKey == learningKey)
+                    .Where(x => x.UKPRN == ukprn && x.Uln == uln && x.CourseCode == courseCode && x.LearningKey == learningKey)
                     .FirstOrDefaultAsync();
                 return receivedEarnings;
             }
             catch (Exception ex)
             {
-                _logger.LogError($"Error while querying ReceivedEarnings data. Exception: {ex.Message}");
+                _logger.LogError(ex,$"Error while querying ReceivedEarnings data. Exception: {ex.Message}");
                 throw;
             }
         }
@@ -50,7 +50,7 @@ namespace SFA.DAS.Payments.EarningEvents.EarningsBridge.Application.Repositories
             try
             {
                 var receivedEarnings = await _earningsDataContext.ReceivedEarnings
-                    .Where(x => x.UKPRN == ukprn && x.LearnerUln == uln && x.CourseCode == courseCode && x.LearningKey == learningKey)
+                    .Where(x => x.UKPRN == ukprn && x.Uln == uln && x.CourseCode == courseCode && x.LearningKey == learningKey)
                     .Select(x => x.EarningsId)
                     .FirstOrDefaultAsync();
 
@@ -58,7 +58,7 @@ namespace SFA.DAS.Payments.EarningEvents.EarningsBridge.Application.Repositories
             }
             catch (Exception ex)
             {
-                _logger.LogError($"Error while querying ReceivedEarnings data. Exception: {ex.Message}");
+                _logger.LogError(ex,$"Error while querying ReceivedEarnings data. Exception: {ex.Message}");
                 throw;
             }            
         }
@@ -112,7 +112,7 @@ namespace SFA.DAS.Payments.EarningEvents.EarningsBridge.Application.Repositories
                 .ToListAsync();
         }
 
-        public async Task SaveProcessedOn(Guid externalEarningsId, short academicYear, byte collectionPeriod, Guid pv2EarningsId, DateTime processedOn)
+        public async Task RecordReceivedEarningCollectionPeriod(Guid externalEarningsId, short academicYear, byte collectionPeriod, Guid pv2EarningsId)
         {
             var internalEarningsId = await _earningsDataContext.ReceivedEarnings
                 .Where(x => x.EarningsId == externalEarningsId)
@@ -126,12 +126,11 @@ namespace SFA.DAS.Payments.EarningEvents.EarningsBridge.Application.Repositories
             await _earningsDataContext.ExecuteSqlRawAsync($"delete from Payments2.ReceivedEarningProcessedCollectionPeriod where ReceivedEarningId = {internalEarningsId} and AcademicYear = {academicYear} and CollectionPeriod = {collectionPeriod}");
             
             _earningsDataContext.ReceivedEarningProcessedCollectionPeriods.Add(
-                new ReceivedEarningProcessedCollectionPeriod 
+                new ReceivedEarningCollectionPeriod 
                 {
                     AcademicYear = academicYear,
                     CollectionPeriod = collectionPeriod,
-                    InternalEarningId = pv2EarningsId,
-                    ProcessedOn = processedOn,
+                    InternalEarningEventId = pv2EarningsId,
                     ReceivedEarningId = internalEarningsId
                 });
             await _earningsDataContext.SaveChangesAsync();

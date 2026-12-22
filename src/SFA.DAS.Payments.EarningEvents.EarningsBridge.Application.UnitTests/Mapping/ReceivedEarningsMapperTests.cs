@@ -74,7 +74,7 @@ namespace SFA.DAS.Payments.EarningEvents.EarningsBridge.Application.UnitTests.Ma
             // Act
             mapper.Map(source, destination);
             // Assert
-            destination.LearnerUln.Should().Be(source.Learner.ULN);
+            destination.Uln.Should().Be(source.Learner.ULN);
         }
 
         [Test]
